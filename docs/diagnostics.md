@@ -1,6 +1,8 @@
 ---
 title: Diagnostics
 description: The diagnostics that the analyzers of the Louis package report.
+x-instructions:
+  - diagnostics.md
 ---
 
 The `Louis` package contains a source generator and two analyzers.

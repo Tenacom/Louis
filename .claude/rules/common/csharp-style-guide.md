@@ -102,7 +102,7 @@ Use the generic type rule "TypeName`{N}" for both outer and nested generic types
 
 Class modifiers, such as access, `static`, and `abstract`, go in the main file only.
 
-The XML comment of the class goes in the main file only.
+`xml-comments.md` says where the XML comment of the class goes.
 
 When a class splits cleanly into two or more files, the main class block may be empty. A class with three methods of a dozen overloads each is an example.
 
@@ -122,8 +122,7 @@ Declare every extension member in an extension block. "Classic extension methods
 
 - Name the receiver parameter `@this`.
 - A block that declares static members alone names no receiver, as in `extension(DateTime)`.
-- The XML comment of the receiver goes on the block, as `<param name="this">`. So does the `<typeparam>` comment of each type parameter of the block. The members refer to them with `<paramref name="this"/>` and `<typeparamref>`.
-- When a class has several blocks for one receiver, every block carries these comments. The compiler reports nothing when a block has none.
+- `xml-comments.md` says where the XML comment of the receiver goes.
 - A member calls another extension member of its class through the receiver, as in `@this.GetEndOfWeek(culture)`. It does not call the static method the compiler generates, as in `GetEndOfWeek(@this, culture)`.
 - A file that holds extension blocks holds no other member of the class. "Partial classes" above and "Extension classes" below say how to split an extension class into files.
 - Add `partial` only when the class is split across files. ReSharper's `PartialTypeWithSinglePart` flags a partial class with a single part, and every warning is an error here.
@@ -287,27 +286,13 @@ Write as few code comments as possible. The reader of a comment is a programmer 
 - Write a comment only where the code would otherwise look wrong: odd, useless, or illogical.
 - A comment names only what is in the code next to it, or a fact about the domain, the BCL, or a library the code uses.
 - A comment does not record how the code was written: an attempt that was dropped, a diagnostic that an earlier version produced, an alternative that lost.
+- A comment sits above the code it explains. Split a long comment above a method that explains several parts of the body, and put each part above its code.
 
 The reader has the file and nothing else. A comment about code that is not in the file explains nothing.
 
 ### XML comments
 
-An XML comment describes a member as its caller meets it. It does not mirror the code inside the member.
-
-- An `<exception>` element lists each case a caller can produce, in the caller's terms.
-- One check in the code may cover several cases. `length > text.Length - start` rejects a `start` after the end of the text, and a range that ends after it. The comment lists both.
-
-The wording follows the [API writing guidelines](https://github.com/dotnet/dotnet-api-docs/wiki) of the .NET API reference, which give the BCL documentation its uniform sentences. The wiki has a page for each kind of summary, parameter, and return value. Read the page of an element before writing an element of a kind the code next to it does not have. Where a sentence of the guidelines breaks a rule of `output-styles/simple-tech.md`, the guidelines win.
-
-The most frequent shapes:
-
-- A summary starts with a verb in the present tense and the third person, as in "Determines whether ...". It does not restate the name of the member.
-- The summary of a constructor is "Initializes a new instance of the `<see cref="..."/>` class."
-- The summary of a property starts with "Gets or sets", or with "Gets" when the property has no setter. For a Boolean property, "a value indicating whether ..." follows. StyleCop SA1623 requires these words, and every warning is an error here. The guidelines have "a value that indicates whether", which SA1623 rejects.
-- The summary of a method that returns a task starts with "Asynchronously", then the verb.
-- A parameter and a return value are noun phrases that start with an article and leave out the type.
-- A Boolean parameter is "`true` to ...; otherwise, `false`." A Boolean return value is "`true` if ...; otherwise, `false`."
-- Each case of an `<exception>` element is a sentence in a `<para>` of its own, with `<para>- or -</para>` between two cases.
+`xml-comments.md` holds the rules for an XML comment.
 
 ## Line length
 

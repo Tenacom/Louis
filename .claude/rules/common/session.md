@@ -44,3 +44,24 @@ When the `Read` tool truncates the handoff, the next session cannot read it in f
 ## Git
 
 `.claude/.gitignore` ignores `scratchpad/` and `handoff/`. Nothing in either directory reaches a commit.
+
+## Naming a file in chat
+
+In chat, name a file of the repository with a link. I then open the file with one click, at the place you write about.
+
+- The path of the link is relative to the home directory.
+- The text of the link is the name of the file in a code span, without its folders.
+- When the sentence is about a passage of the file, the link and its text carry the line, or the line range: [`ThatClass.cs#L101-L129`](src/Lib/ThatClass.cs#L101-L129).
+- Take the line numbers after your last edit to the file. An edit above a passage moves the passage.
+- A file named as a whole gets a link without a range. So does a deleted file.
+- A text for the Git host does not use this form. In a PR body or a review reply, the host resolves the path against another base, and the next commit moves the lines.
+
+## Proposing an edit in chat
+
+When you propose a text that I may put in a Markdown file myself, show it in a fenced code block, as Markdown source.
+
+I copy the text from the chat. A text copied from rendered prose loses its links and its formatting, and I then restore them by hand.
+
+- The block holds the text exactly as it goes in the file, with its links, its code spans, and its line breaks.
+- The rule holds for a sentence, a paragraph, and a section alike.
+- Above the block, name the place of the edit with a link that carries the line, as "Naming a file in chat" says.

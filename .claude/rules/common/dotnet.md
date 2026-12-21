@@ -50,3 +50,13 @@ When you need to know what a NuGet package does, such as a method's behavior or 
 - `TrimmerSingleWarn` set to `false` reports each diagnostic of the package. The default reports one diagnostic per assembly.
 - The publish needs the native toolchain of the platform, which [Prerequisites](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/#prerequisites) lists. When the toolchain is missing, say so instead of skipping the check.
 - To check a project of the repository the same way, replace the `PackageReference` item with a `ProjectReference` item.
+
+## Packages built from the working tree
+
+Some checks need a package built from the working tree. A scratch project that builds with the unreleased code of an MSBuild SDK is an example. The scratch project restores the package from a directory under the scratchpad, which its `nuget.config` names as a package source.
+
+Such a package must stay out of the global packages folder of the machine. NuGet copies every package it restores into that folder, and never downloads a version that the folder holds. A later restore of that version, in any repository of the machine, would get the build of the working tree in place of the published package.
+
+- Set `globalPackagesFolder` in the `nuget.config` of the scratch project, to a directory under the scratchpad. NuGet then uses that directory as its global packages folder, in every process that reads the file.
+- Do not rely on the `NUGET_PACKAGES` environment variable alone. A process that the session does not start, such as the IDE, evaluates the scratch project without it, and resolves an MSBuild SDK into the global packages folder of the machine.
+- When such a package has reached the global packages folder of the machine, tell me its id and its version. Do not delete it yourself.
