@@ -56,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `netstandard2.0` and .NET Framework builds of `Louis` depend on `Microsoft.Bcl.Memory`, which supplies the `Range` of `LineClipping`.
 - The `netstandard` and .NET Framework builds of `Louis` depend on `System.Text.Encoding.CodePages`, which supplies the encoding of `ConsoleUtility.SystemDefaultEncoding`.
 - The `netstandard` and .NET Framework builds of `Louis` depend on `Microsoft.Bcl.TimeProvider`, which supplies the `TimeProvider` of `Deadline`.
-- L.o.U.I.S. packages depend on version 11.0.0 of `Microsoft.Bcl.AsyncInterfaces`, `Microsoft.Bcl.Memory`, `Microsoft.Bcl.TimeProvider`, `Microsoft.Extensions.Hosting.Abstractions`, `Microsoft.Extensions.Logging.Abstractions`, and `System.Text.Encoding.CodePages`.
+- L.o.U.I.S. packages depend on major version 11 of `Microsoft.Bcl.AsyncInterfaces`, `Microsoft.Bcl.Memory`, `Microsoft.Bcl.TimeProvider`, `Microsoft.Extensions.Hosting.Abstractions`, `Microsoft.Extensions.Logging.Abstractions`, and `System.Text.Encoding.CodePages`.
 - The exceptions that the argument checks of L.o.U.I.S. throw have new messages, which name the parameter first, such as `name cannot be null.` for a null argument.
 
 ### Bugs fixed in this release
