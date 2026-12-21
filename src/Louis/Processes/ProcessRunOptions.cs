@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Louis.Diagnostics;
 
 namespace Louis.Processes;
 
@@ -23,6 +24,48 @@ namespace Louis.Processes;
 /// </remarks>
 public sealed class ProcessRunOptions
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ProcessRunOptions"/> class, with the default value of every property.
+    /// </summary>
+    public ProcessRunOptions()
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ProcessRunOptions"/> class,
+    /// with the values of the properties of another instance.
+    /// </summary>
+    /// <param name="other">The instance whose property values the new instance takes.</param>
+    /// <remarks>
+    /// <para>The copy is shallow. The new instance shares with <paramref name="other"/> the objects its properties refer to,
+    /// such as the <see cref="Environment"/> dictionary, the <see cref="StandardInput"/> stream, and the callbacks.</para>
+    /// <para>An object initializer after this constructor changes the properties it names.
+    /// The other properties keep the values of <paramref name="other"/>.</para>
+    /// </remarks>
+    /// <example>
+    /// <para>A method that wraps <see cref="IProcessRunner.RunAsync"/> can give a property a value
+    /// that its caller has not set, and keep the other options of the caller:</para>
+    /// <code>
+    /// var effectiveOptions = new ProcessRunOptions(options)
+    /// {
+    ///     OutputEncoding = options.OutputEncoding ?? Encoding.UTF8,
+    /// };
+    /// </code>
+    /// </example>
+    /// <exception cref="ArgumentNullException"><paramref name="other"/> is <see langword="null"/>.</exception>
+    public ProcessRunOptions(ProcessRunOptions other)
+    {
+        Param.NotNull(other);
+        Environment = other.Environment;
+        WorkingDirectory = other.WorkingDirectory;
+        InheritStandardStreams = other.InheritStandardStreams;
+        StandardInput = other.StandardInput;
+        OutputEncoding = other.OutputEncoding;
+        OnStandardOutputLine = other.OnStandardOutputLine;
+        OnStandardErrorLine = other.OnStandardErrorLine;
+        ThrowOnNonZeroExitCode = other.ThrowOnNonZeroExitCode;
+    }
+
     /// <summary>
     /// Gets the changes to make to the environment of the child.
     /// </summary>

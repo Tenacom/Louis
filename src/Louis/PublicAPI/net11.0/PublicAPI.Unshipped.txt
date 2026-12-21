@@ -447,6 +447,7 @@ Louis.Processes.ProcessRunOptions.OnStandardOutputLine.init -> void
 Louis.Processes.ProcessRunOptions.OutputEncoding.get -> System.Text.Encoding?
 Louis.Processes.ProcessRunOptions.OutputEncoding.init -> void
 Louis.Processes.ProcessRunOptions.ProcessRunOptions() -> void
+Louis.Processes.ProcessRunOptions.ProcessRunOptions(Louis.Processes.ProcessRunOptions! other) -> void
 Louis.Processes.ProcessRunOptions.StandardInput.get -> System.IO.Stream?
 Louis.Processes.ProcessRunOptions.StandardInput.init -> void
 Louis.Processes.ProcessRunOptions.ThrowOnNonZeroExitCode.get -> bool
