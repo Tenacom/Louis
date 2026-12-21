@@ -63,8 +63,7 @@ internal sealed class ProcessRunOptionsTests
     }
 
     private static ProcessRunOptions CreateOptionsWithEveryPropertySet()
-        => new()
-        {
+        => new() {
             Environment = new Dictionary<string, string?> { ["NAME"] = "value" },
             WorkingDirectory = "directory",
             InheritStandardStreams = true,
