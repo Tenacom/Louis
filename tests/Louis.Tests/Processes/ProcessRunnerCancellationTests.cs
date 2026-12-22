@@ -21,6 +21,9 @@ internal sealed class ProcessRunnerCancellationTests
     // because the run waits for the callback.
     private static readonly TimeSpan TimeForAbortedRunToThrow = TimeSpan.FromMilliseconds(500);
 
+    // A process that has been killed may still take a moment to exit. A test waits this long only when the process was not killed.
+    private static readonly TimeSpan TimeForKilledProcessToExit = TimeSpan.FromSeconds(10);
+
     private readonly ProcessRunner _runner = new();
 
     [Test]
@@ -61,23 +64,32 @@ internal sealed class ProcessRunnerCancellationTests
     public async Task RunAsync_WhenTokenIsSignaled_KillsProcessTreeOfChild(CancellationToken cancellationToken)
     {
         using var cancellationSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var spawnedProcessId = 0;
         void CancelOnProcessId(string line)
         {
-            if (line.StartsWith("pid:", StringComparison.Ordinal))
+            if (TryGetSpawnedProcessId(line, out var processId))
             {
+                spawnedProcessId = processId;
                 cancellationSource.Cancel();
             }
         }
 
-        // The process that the child starts inherits both pipes of the child, and sleeps forever.
-        // The run ends when both pipes are closed, so it ends only if that process is killed too.
+        // The child and the process that it starts both sleep forever.
         Task Act() => _runner.RunAsync(
             ChildProcess.Executable,
             ChildProcess.Arguments("spawn", "sleep"),
             new ProcessRunOptions { OnStandardOutputLine = CancelOnProcessId },
             cancellationSource.Token);
 
-        await Assert.That(Act).Throws<OperationCanceledException>();
+        try
+        {
+            await Assert.That(Act).Throws<OperationCanceledException>();
+            await Assert.That(WaitForSpawnedProcessToExit(spawnedProcessId)).IsTrue();
+        }
+        finally
+        {
+            KillSpawnedProcess(spawnedProcessId);
+        }
     }
 
     [Test]
@@ -341,8 +353,24 @@ internal sealed class ProcessRunnerCancellationTests
             && int.TryParse(line.AsSpan(Prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out processId);
     }
 
+    // Returns false when the process is still running after the wait.
+    private static bool WaitForSpawnedProcessToExit(int processId)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            return process.WaitForExit(TimeForKilledProcessToExit);
+        }
+        catch (ArgumentException)
+        {
+            // The process has exited already.
+            return true;
+        }
+    }
+
     // The runner kills the process that the child started only together with the child.
     // A test in which the child exits by itself kills that process, so that it does not outlive the test run.
+    // The test of that kill does the same, for the case in which the runner did not kill the process.
     private static void KillSpawnedProcess(int processId)
     {
         // The id is 0 when the child wrote no line, and the test has failed already.
