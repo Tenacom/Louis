@@ -25,7 +25,8 @@ public interface IProcessRunner
     /// <param name="arguments">The arguments of the program.
     /// Each item reaches the program as one argument, whatever characters it holds.</param>
     /// <param name="options">The options of the run, or <see langword="null"/> to use the default value of every option.</param>
-    /// <param name="cancellationToken">A <see cref="CancellationToken"/> that, when signaled, ends the run.</param>
+    /// <param name="cancellationToken">A <see cref="CancellationToken"/> that, when signaled, ends the run.
+    /// If the child process is still running, it is killed, along with every process it started.</param>
     /// <returns>A <see cref="Task{TResult}"/> whose result describes the outcome of the run.</returns>
     /// <exception cref="ArgumentNullException">
     /// <para><paramref name="executable"/> is <see langword="null"/>.</para>
@@ -33,6 +34,8 @@ public interface IProcessRunner
     /// <para><paramref name="arguments"/> is <see langword="null"/>.</para>
     /// </exception>
     /// <exception cref="ArgumentException"><paramref name="arguments"/> holds a <see langword="null"/> item.</exception>
+    /// <exception cref="System.ComponentModel.Win32Exception">The program could not be started.
+    /// For example, <paramref name="executable"/> names a program that does not exist.</exception>
     /// <exception cref="ProcessFailedException">The process exited with a code other than 0,
     /// and <see cref="ProcessRunOptions.ThrowOnNonZeroExitCode"/> is <see langword="true"/>.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was signaled

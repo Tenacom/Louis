@@ -100,6 +100,13 @@ public sealed class ProcessRunOptions
     /// <para>When this property is <see langword="true"/>, the runner ignores <see cref="StandardInput"/>,
     /// <see cref="OutputEncoding"/>, <see cref="OnStandardOutputLine"/>, and <see cref="OnStandardErrorLine"/>,
     /// and both texts of the <see cref="ProcessResult"/> are empty.</para>
+    /// <para>In inherited mode, Ctrl-C does not end the current process while the child runs.
+    /// The run ends when the child exits.</para>
+    /// <para>In capture mode, a process started by the child can keep the standard output or the standard error of the child open.
+    /// The run then continues after the child has exited, until that process closes them or the run is canceled.</para>
+    /// <para>In capture mode, a child that shares the console of the current process may receive the Ctrl-C typed on it.
+    /// If the current process handles Ctrl-C and keeps running, the run may throw a <see cref="ProcessFailedException"/>
+    /// instead of an <see cref="OperationCanceledException"/>.</para>
     /// </remarks>
     public bool InheritStandardStreams { get; init; }
 
