@@ -95,8 +95,7 @@ internal sealed class ProcessRunnerConsoleTests
     private static async Task<string> RunInNewConsoleAsync(string[] instructions, CancellationToken cancellationToken)
     {
         using var process = new Process();
-        process.StartInfo = new ProcessStartInfo(ChildProcess.Executable, ChildProcess.Arguments(instructions))
-        {
+        process.StartInfo = new ProcessStartInfo(ChildProcess.Executable, ChildProcess.Arguments(instructions)) {
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardOutput = true,
