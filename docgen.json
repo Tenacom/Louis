@@ -25,6 +25,6 @@
     { "id": "Louis.Testing", "version": "*-*", "path": "artifacts/Release" }
   ],
   "references": [
-    { "id": "Microsoft.NETCore.App.Ref", "version": "11.0.0" }
+    { "id": "Microsoft.NETCore.App.Ref", "version": "11.0.1" }
   ]
 }
