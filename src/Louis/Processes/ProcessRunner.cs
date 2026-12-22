@@ -307,9 +307,8 @@ public sealed class ProcessRunner : IProcessRunner
         }
     }
 
-    // Returns false when a process of the tree outlives the kill. Process.Kill then throws AggregateException,
-    // after it has killed every process that the current user is allowed to kill.
-    // On Linux, a command that sudo runs with no terminal is not one of them (measured on Debian, with sudo 1.9.13).
+    // Returns false when a process of the tree outlives the kill. Process.Kill then throws AggregateException.
+    // On Linux, a command that sudo runs with no terminal is such a process (measured on Debian, with sudo 1.9.13).
     // The run was aborted already, and the caller must get the exception that says why.
     private static bool TryKillProcessTree(Process process)
     {
