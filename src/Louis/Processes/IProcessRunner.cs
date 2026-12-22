@@ -26,7 +26,7 @@ public interface IProcessRunner
     /// Each item reaches the program as one argument, whatever characters it holds.</param>
     /// <param name="options">The options of the run, or <see langword="null"/> to use the default value of every option.</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> that, when signaled, ends the run.
-    /// If the child process is still running, it is killed, along with every process it started.</param>
+    /// See the "Remarks" section for more details.</param>
     /// <returns>A <see cref="Task{TResult}"/> whose result describes the outcome of the run.</returns>
     /// <exception cref="ArgumentNullException">
     /// <para><paramref name="executable"/> is <see langword="null"/>.</para>
@@ -40,6 +40,15 @@ public interface IProcessRunner
     /// and <see cref="ProcessRunOptions.ThrowOnNonZeroExitCode"/> is <see langword="true"/>.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was signaled
     /// before the run ended.</exception>
+    /// <remarks>
+    /// <para>If the child process is still running when <paramref name="cancellationToken"/> is signaled,
+    /// the child is killed, along with the processes it started.</para>
+    /// <para>The kill has the limits of <see cref="System.Diagnostics.Process.Kill(bool)"/>.
+    /// For example, a process that the current user is not allowed to kill keeps running.</para>
+    /// <para>The run does not wait for a process that keeps running.
+    /// It ends with the same <see cref="OperationCanceledException"/> as when every process was killed.
+    /// Do not take the exception as proof that no process is still running.</para>
+    /// </remarks>
     Task<ProcessResult> RunAsync(
         string executable,
         IEnumerable<string> arguments,
