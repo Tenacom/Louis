@@ -15,7 +15,8 @@ partial class ExceptionExtensions
         /// satisfies the given <paramref name="predicate"/>.
         /// </summary>
         /// <param name="predicate">A function to test each causing exception for a condition.</param>
-        /// <returns><see langword="true"/> if <paramref name="predicate"/> returns <c>true</c> for at least one
+        /// <returns>
+        /// <see langword="true"/> if <paramref name="predicate"/> returns <c>true</c> for at least one
         /// of the causing exceptions of <paramref name="this"/>; otherwise, <see langword="false"/>.
         /// </returns>
         /// <exception cref="ArgumentNullException">

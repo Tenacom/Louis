@@ -214,7 +214,8 @@ public abstract class AsyncService : IAsyncDisposable, IDisposable
     /// </summary>
     /// <returns>
     /// A <see cref="Task"/> that will complete as soon as the service has started and then stopped,
-    /// or until it has failed to start.</returns>
+    /// or until it has failed to start.
+    /// </returns>
     /// <remarks>
     /// <para>If none of <see cref="RunAsync"/>, <see cref="Start"/>, <see cref="StartAndWaitAsync"/>, and <see cref="Stop()"/>
     /// have been called, the returned task will not complete until one of them is called.</para>
