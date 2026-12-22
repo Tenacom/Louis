@@ -10,4 +10,9 @@
     <RootNamespace />
   </PropertyGroup>
 
+  <!-- The "run" instruction of the program runs a child of its own with ProcessRunner. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Louis\Louis.csproj" />
+  </ItemGroup>
+
 </Project>

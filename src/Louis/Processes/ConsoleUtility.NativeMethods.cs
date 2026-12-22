@@ -14,5 +14,12 @@ partial class ConsoleUtility
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [SupportedOSPlatform("windows")]
         internal static extern uint GetOEMCP();
+
+#if NET8_0_OR_GREATER
+        [DllImport("kernel32.dll", ExactSpelling = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [SupportedOSPlatform("windows")]
+        internal static extern uint GetConsoleOutputCP();
+#endif
     }
 }

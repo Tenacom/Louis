@@ -121,13 +121,20 @@ public sealed class ProcessRunOptions
     /// Gets the encoding of the text that the child writes to its standard output and to its standard error.
     /// </summary>
     /// <value>
-    /// An encoding, or <see langword="null"/> to use <see cref="ConsoleUtility.SystemDefaultEncoding"/>.
+    /// An encoding, or <see langword="null"/> to use the encoding of the console of the child.
     /// The default is <see langword="null"/>.
     /// </value>
     /// <remarks>
-    /// <para>The runner cannot know the encoding a child writes with. A console program that sets no encoding writes
-    /// with the encoding of its console. For a child whose output the runner reads, that encoding is
-    /// <see cref="ConsoleUtility.SystemDefaultEncoding"/>. Set this property for a child that writes with another encoding.</para>
+    /// <para>The runner cannot know the encoding used by a child. A console program that sets no encoding writes
+    /// with the encoding of its console. Set this property for a child that writes with another encoding.</para>
+    /// <para>On Windows, <see langword="null"/> stands for the encoding that the console of the current process has
+    /// when the run starts. When the current process has no console, <see langword="null"/> stands for
+    /// <see cref="ConsoleUtility.SystemDefaultEncoding"/>.</para>
+    /// <para>On every other operating system, <see langword="null"/> always stands for
+    /// <see cref="ConsoleUtility.SystemDefaultEncoding"/>.</para>
+    /// <para>Some programs, such as the .NET CLI, write UTF-8 on some runs, and the encoding of their console on others.
+    /// On a console set to UTF-8, both are the same encoding. To run such a program from a process with a console,
+    /// set <see cref="Console.OutputEncoding"/> to UTF-8 once, before the first run.</para>
     /// <para>The runner ignores this property when <see cref="InheritStandardStreams"/> is <see langword="true"/>.</para>
     /// </remarks>
     public Encoding? OutputEncoding { get; init; }

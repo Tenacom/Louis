@@ -1,10 +1,12 @@
 // Copyright (c) Tenacom and contributors. Licensed under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
+using Louis.Processes;
 
 /// <summary>
 /// The program that the tests of <c>Louis.Processes</c> run as a child process.
@@ -12,7 +14,7 @@ using System.Text;
 /// </summary>
 // The coverage collector follows the tests into their child processes, and a test project is not a test subject.
 [ExcludeFromCodeCoverage(Justification = "This program is test code: the tests of Louis.Processes run it as their child process.")]
-internal static class Program
+internal static partial class Program
 {
     private const int UnknownInstructionExitCode = 99;
 
@@ -73,6 +75,28 @@ internal static class Program
                     Spawn();
                     break;
 
+                // On Windows, gives the console of the program the output code page the value names.
+                case "codepage":
+                    SetConsoleCodePage(uint.Parse(value, CultureInfo.InvariantCulture));
+                    break;
+
+                // On Windows, leaves the program without a console.
+                case "detach":
+                    DetachConsole();
+                    break;
+
+                // On Windows, writes the output code page of the console of the program, and "window" or "no window", to standard output.
+                case "console":
+                    DescribeConsole();
+                    break;
+
+                // Runs the command in the following arguments with ProcessRunner, in capture mode, and exits.
+                // Writes the standard output that the runner captured to standard output, as UTF-16.
+                // The value is the code page of ProcessRunOptions.OutputEncoding. An empty value leaves the option unset.
+                case "run":
+                    Run(value, args[i + 1], args[(i + 2)..]);
+                    return 0;
+
                 // Never returns.
                 case "sleep":
                     Thread.Sleep(Timeout.Infinite);
@@ -113,6 +137,39 @@ internal static class Program
     {
         using var standardOutput = Console.OpenStandardOutput();
         standardOutput.Write(Encoding.Unicode.GetBytes(text + "\n"));
+    }
+
+    private static void SetConsoleCodePage(uint codePage)
+    {
+        if (!NativeMethods.SetConsoleOutputCP(codePage))
+        {
+            throw new Win32Exception();
+        }
+    }
+
+    private static void DetachConsole()
+    {
+        if (!NativeMethods.FreeConsole())
+        {
+            throw new Win32Exception();
+        }
+    }
+
+    private static void DescribeConsole()
+    {
+        var window = NativeMethods.GetConsoleWindow() == 0 ? "no window" : "window";
+        Console.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{NativeMethods.GetConsoleOutputCP()} {window}"));
+    }
+
+    private static void Run(string outputCodePage, string executable, string[] arguments)
+    {
+        var outputEncoding = outputCodePage.Length == 0
+            ? null
+            : Encoding.GetEncoding(int.Parse(outputCodePage, CultureInfo.InvariantCulture));
+        var options = new ProcessRunOptions { OutputEncoding = outputEncoding };
+        var result = new ProcessRunner().RunAsync(executable, arguments, options).GetAwaiter().GetResult();
+        using var standardOutput = Console.OpenStandardOutput();
+        standardOutput.Write(Encoding.Unicode.GetBytes(result.StandardOutput));
     }
 
     private static void Flood(int lineCount)

@@ -27,17 +27,29 @@ namespace Louis.Processes;
 /// In capture mode, the default, the runner redirects the standard streams of the child.
 /// In inherited mode, the child shares the standard streams of the current process.</para>
 /// <para>In capture mode, the runner reads the standard output and the standard error of the child
-/// line by line, both at the same time, so that the child never blocks on a full pipe.
-/// The run ends when the child has exited and both streams have ended.
-/// A process that the child started, and that still holds one of the streams, delays the end of the run.
-/// The child gets no console window, even when the current process has no console.</para>
-/// <para>In inherited mode, the runner reads nothing.
-/// While the child runs, the runner keeps Ctrl-C from ending the current process: the child receives the same Ctrl-C
-/// and decides how to shut down, and the runner returns its exit code.
-/// Inherited mode is of no use in a program without a console.</para>
+/// line by line, both at the same time, so that the child never blocks on a full pipe.</para>
+/// <para>In capture mode, the run ends when the child has exited and both streams have ended.
+/// A process that the child started, and that still holds one of the streams, delays the end of the run.</para>
+/// <para>In capture mode, the child shares the console of the current process.
+/// When the current process has no console, a child on Windows gets a console of its own, with no window.
+/// No console window opens in either case.</para>
+/// <para>In capture mode, the child receives the Ctrl-C and the Ctrl-Break typed on the console it shares.
+/// The runner does not keep them from ending the current process.</para>
+/// <para>When the current process handles Ctrl-C and keeps running, a child in capture mode may still exit because of it.
+/// If the run then ends before its <see cref="CancellationToken"/> is signaled, the runner does not report a cancellation.
+/// An exit code other than 0 throws a <see cref="ProcessFailedException"/>,
+/// unless <see cref="ProcessRunOptions.ThrowOnNonZeroExitCode"/> is <see langword="false"/>.</para>
+/// <para>In inherited mode, the runner reads nothing.</para>
+/// <para>In inherited mode, the runner keeps Ctrl-C from ending the current process while the child runs.
+/// The child receives the same Ctrl-C and decides how to shut down, and the runner returns its exit code.</para>
+/// <para>Inherited mode is of no use in a program without a console.</para>
+/// <para>On Windows, a child can change the encoding of the console it shares. The runner does not restore the encoding.</para>
+/// <para>The .NET CLI, for example, sets the console to UTF-8 while it runs MSBuild, and restores the encoding when it exits.
+/// The console can stay at UTF-8 after the runner kills such a child, or after two of them run at the same time.
+/// To avoid this change, set <see cref="Console.OutputEncoding"/> to UTF-8 before the first run.</para>
 /// <para>When the <see cref="CancellationToken"/> of a run is signaled before the run ends,
-/// the runner throws an <see cref="OperationCanceledException"/>.
-/// When the child is still running, the runner first kills it, and every process it started.
+/// the runner throws an <see cref="OperationCanceledException"/>.</para>
+/// <para>When the child of a canceled run is still running, the runner first kills it, and every process it started.
 /// When the child has exited, the runner kills nothing, and stops waiting for the streams to end.</para>
 /// <para>The runner kills with <see cref="Process.Kill(bool)"/>, which leaves some processes running:
 /// on Linux, a process that runs as another user, and on Windows, an elevated process.
@@ -123,10 +135,14 @@ public sealed class ProcessRunner : IProcessRunner
             return startInfo;
         }
 
-        // With CreateNoWindow off, a console child of a program without a console would open a console window.
+        // With CreateNoWindow off, the child shares the console of the current process, and writes with the encoding of that console.
+        // A console child of a program without a console would open a console window instead.
         // With CreateNoWindow on, the child gets a console of its own, which starts with ConsoleUtility.SystemDefaultEncoding.
-        var encoding = options.OutputEncoding ?? ConsoleUtility.SystemDefaultEncoding;
-        startInfo.CreateNoWindow = true;
+        // Without the two encodings below, Process would read the encoding of the console after the start of the child,
+        // and the child may have changed it by then.
+        var sharedConsoleEncoding = ConsoleUtility.GetCurrentConsoleEncoding();
+        var encoding = options.OutputEncoding ?? sharedConsoleEncoding ?? ConsoleUtility.SystemDefaultEncoding;
+        startInfo.CreateNoWindow = sharedConsoleEncoding is null;
         startInfo.RedirectStandardInput = true;
         startInfo.RedirectStandardOutput = true;
         startInfo.RedirectStandardError = true;

@@ -27,16 +27,35 @@ public static partial class ConsoleUtility
     /// </value>
     /// <remarks>
     /// <para>A console program that sets no encoding writes its redirected output with the encoding of its console.
-    /// On Windows, a child process started without a console window gets a console of its own, which starts
-    /// with this encoding, whatever the encoding of the console of its parent.
+    /// On Windows, a child process started with <see cref="System.Diagnostics.ProcessStartInfo.CreateNoWindow"/>
+    /// set to <see langword="true"/> gets a console of its own, which starts with this encoding,
+    /// whatever the encoding of the console of its parent.
     /// This encoding therefore decodes the output of such a child.</para>
     /// <para>The <see cref="System.Diagnostics.Process"/> class decodes redirected output with the encoding
     /// of the console of the current process by default, or with the ANSI code page of the system
     /// when the current process has no console. Neither is the encoding such a child writes with.</para>
-    /// <para>This property needs no call to <see cref="Encoding.RegisterProvider"/>,
-    /// and the encoding it returns never writes a byte order mark.</para>
+    /// <para>A child process that shares the console of its parent writes with the encoding of that console,
+    /// which may differ from this encoding.</para>
+    /// <para>This property needs no call to <see cref="Encoding.RegisterProvider"/>.</para>
+    /// <para>The encoding returned by this property never writes a byte order mark.</para>
     /// </remarks>
     public static Encoding SystemDefaultEncoding { get; } = GetSystemDefaultEncoding();
+
+#if NET8_0_OR_GREATER
+    // Returns null when the current process has no console, and on every operating system other than Windows.
+    // Console.OutputEncoding keeps the first value it reads, and does not see a change that another process makes.
+    internal static Encoding? GetCurrentConsoleEncoding()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return null;
+        }
+
+        // GetConsoleOutputCP returns 0 when the process has no console.
+        var codePage = (int)NativeMethods.GetConsoleOutputCP();
+        return codePage == 0 ? null : GetCodePageEncoding(codePage);
+    }
+#endif
 
     // ExcludeFromCodeCoverageAttribute has no Justification before .NET 5. The justification below holds for every build.
 #if NET5_0_OR_GREATER
@@ -57,8 +76,12 @@ public static partial class ConsoleUtility
 
         // A new console starts with the OEM code page of the system. MSBuild decodes the output of a tool the same way:
         // see EncodingUtilities.CurrentSystemOemEncoding in https://github.com/dotnet/msbuild/blob/main/src/Framework/EncodingUtilities.cs
-        // CodePagesEncodingProvider returns null for UTF-8 (code page 65001), because the runtime has that encoding built in.
-        var codePage = (int)NativeMethods.GetOEMCP();
-        return CodePagesEncodingProvider.Instance.GetEncoding(codePage) ?? Utf8Utility.Utf8NoBomEncoding;
+        return GetCodePageEncoding((int)NativeMethods.GetOEMCP());
     }
+
+    // CodePagesEncodingProvider returns null for the encodings that the runtime has built in.
+    // Of these, a console can have US-ASCII (code page 20127), ISO 8859-1 (28591), and UTF-8 (65001).
+    private static Encoding GetCodePageEncoding(int codePage)
+        => CodePagesEncodingProvider.Instance.GetEncoding(codePage)
+            ?? (codePage is 20127 or 28591 ? Encoding.GetEncoding(codePage) : Utf8Utility.Utf8NoBomEncoding);
 }
