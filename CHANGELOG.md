@@ -58,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `netstandard` and .NET Framework builds of `Louis` depend on `Microsoft.Bcl.TimeProvider`, which supplies the `TimeProvider` of `Deadline`.
 - L.o.U.I.S. packages depend on major version 11 of `Microsoft.Bcl.AsyncInterfaces`, `Microsoft.Bcl.Memory`, `Microsoft.Bcl.TimeProvider`, `Microsoft.Extensions.Hosting.Abstractions`, `Microsoft.Extensions.Logging.Abstractions`, and `System.Text.Encoding.CodePages`.
 - The exceptions that the argument checks of L.o.U.I.S. throw have new messages, which name the parameter first, such as `name cannot be null.` for a null argument.
+- The type parameters of `FluentAction` for additional arguments, such as `TArg` in `FluentAction<T, TArg>`, are contravariant.
+  A `FluentAction<StringBuilder, object>` therefore converts to a `FluentAction<StringBuilder, string>`.
 
 ### Bugs fixed in this release
 
@@ -311,10 +313,8 @@ plus an overload of the latter that takes a read-only span instead of a string.
 
 ### Changes to existing features
 
-- Type parameters `T1` and `T2` in `Louis.Fluency.FluentAction<T,T1>` and `Louis.Fluency.FluentAction<T,T1,T2>` delegates are no longer contravariant.  
-Contravariance lead to the need for more verbose lambda syntax when `T1` and/or `T2` was a value type. For example, given a `StringBuilder builder` and a `byte[] bytes`,
-to concatenate the hexadecimal representations of all bytes in the array you would now write `builder.ForEach(bytes, (sb, b) => sb.Append(b.ToString("x2")))`, whereas
-in previous versions of Louis you had to write the same code as `builder.ForEach(bytes, (StringBuilder sb, in byte b) => sb.Append(b.ToString("x2")))`.
+- Arguments of types `T1` and `T2` in `Louis.Fluency.FluentAction<T,T1>` and `Louis.Fluency.FluentAction<T,T1,T2>` delegates are now passed by value, instead of by read-only reference.  
+The `in` modifier on the parameters required more verbose lambda syntax for no gain.
 
 ## [1.0.0-preview.3](https://github.com/Tenacom/Louis/releases/tag/1.0.0-preview.3) (2022-08-20)
 
