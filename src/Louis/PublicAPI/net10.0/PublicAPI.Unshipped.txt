@@ -455,6 +455,7 @@ Louis.Processes.ProcessRunOptions.ThrowOnNonZeroExitCode.init -> void
 Louis.Processes.ProcessRunOptions.WorkingDirectory.get -> string?
 Louis.Processes.ProcessRunOptions.WorkingDirectory.init -> void
 Louis.ReadOnlySpanPredicate<T>
+Louis.StringExtensions
 Louis.Text.CharReadOnlySpanExtensions.extension(System.ReadOnlySpan<char>)
 Louis.Text.CharReadOnlySpanExtensions.extension(System.ReadOnlySpan<char>).ApplyEdits(System.Collections.Generic.IEnumerable<Louis.Text.TextEdit>! edits) -> string!
 Louis.Text.CharReadOnlySpanExtensions.extension(System.ReadOnlySpan<char>).ComputeLineClipping(int headLines, int tailLines) -> Louis.Text.LineClipping
@@ -1057,6 +1058,8 @@ static Louis.IO.TextFileUtility.WriteAllTextIfChanged(string! path, string! text
 static Louis.IO.TextFileUtility.WriteAllTextIfChangedAsync(string! path, string! text, System.Text.Encoding? encoding = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 static Louis.Processes.CommandLineFormatter.Format(string! executable, System.Collections.Generic.IEnumerable<string!>! arguments) -> string!
 static Louis.Processes.ConsoleUtility.SystemDefaultEncoding.get -> System.Text.Encoding!
+static Louis.StringExtensions.IsNullOrEmpty(this string? this) -> bool
+static Louis.StringExtensions.IsNullOrWhiteSpace(this string? this) -> bool
 static Louis.Text.CharReadOnlySpanExtensions.ApplyEdits(this System.ReadOnlySpan<char> this, System.Collections.Generic.IEnumerable<Louis.Text.TextEdit>! edits) -> string!
 static Louis.Text.CharReadOnlySpanExtensions.ComputeLineClipping(this System.ReadOnlySpan<char> this, int headLines, int tailLines) -> Louis.Text.LineClipping
 static Louis.Text.CharReadOnlySpanExtensions.ComputeLiteralLength(this System.ReadOnlySpan<char> this, Louis.Text.StringLiteralKind literalKind) -> int

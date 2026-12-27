@@ -17,9 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ProcessRunner`, in namespace `Louis.Processes` and in the `net10.0` and `net11.0` builds of `Louis` alone, runs a child process and returns its exit code and output.
 - Property `Louis.Processes.ConsoleUtility.SystemDefaultEncoding` returns the encoding that a new console of the system starts with.
 - Package `Louis.Testing`, for `net10.0` and `net11.0`, has `FakeProcessRunner`, a test double of `IProcessRunner` that records each run and starts no process.
-- `StringExtensions.ComputeLineClipping` and `CharReadOnlySpanExtensions.ComputeLineClipping` find the first and last lines of a text, and count the lines between them.
+- `Louis.Text.StringExtensions.ComputeLineClipping` and `Louis.Text.CharReadOnlySpanExtensions.ComputeLineClipping` find the first and last lines of a text, and count the lines between them.
 - L.o.U.I.S. packages have a `net11.0` build, next to the `net10.0` build.
-- `StringExtensions.ApplyEdits` and `CharReadOnlySpanExtensions.ApplyEdits` apply a set of edits to a text, where each `TextEdit` replaces a range of characters of the original text.
+- `Louis.Text.StringExtensions.ApplyEdits` and `Louis.Text.CharReadOnlySpanExtensions.ApplyEdits` apply a set of edits to a text, where each `TextEdit` replaces a range of characters of the original text.
 - `TextFileUtility.ReadAllText` and `ReadAllTextAsync`, in namespace `Louis.IO`, return a `TextFileContent` with the text of a file and the encoding to write the file back with.
 - `TextFileUtility.WriteAllTextIfChanged` and `WriteAllTextIfChangedAsync` write a text to a file, unless the file holds that text already.
 - The `net10.0` and `net11.0` builds of L.o.U.I.S. packages declare compatibility with [native AOT deployment](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/), through the `IsAotCompatible` assembly metadata.
@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Deadline`, in namespace `Louis.Threading`, represents the instant on a `TimeProvider` after which an operation gives up, and reports the time that remains.
 - `TaskExtensions.WaitAsync` waits for a `Task` or a `Task<TResult>` to complete, until a `Deadline` expires.
 - `Deadline.CreateCancellationTokenSource` creates a `CancellationTokenSource` that is canceled when the deadline expires.
+- `Louis.StringExtensions`, in package `Louis`, has `IsNullOrEmpty` and `IsNullOrWhiteSpace` extension methods, which return the same result as the `string` methods of the same names.
+  After a method returns `false`, the compiler treats the string as not null, whatever the target framework of the project.
 
 ### Changes to existing features
 
@@ -47,9 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BREAKING CHANGE**: `AsyncService.StartAndWaitAsync` no longer returns `AsyncServiceSetupResult.Faulted`, and throws the exception of `SetupAsync` instead.
 - **BREAKING CHANGE**: `AsyncHostedService.StartAsync` no longer throws `InvalidOperationException` when the setup phase is canceled, and throws `OperationCanceledException` instead.
 - **BREAKING CHANGE**: `AsyncHostedService.StartAsync` no longer throws `InvalidOperationException` when `SetupAsync` throws, and throws the exception of `SetupAsync` instead.
-- **BREAKING CHANGE**: `StringExtensions.GetLiteralLength` and `CharReadOnlySpanExtensions.GetLiteralLength` are renamed to `ComputeLiteralLength`.
-- **BREAKING CHANGE**: `StringExtensions.GetQuotedLiteralLength` and `CharReadOnlySpanExtensions.GetQuotedLiteralLength` are renamed to `ComputeQuotedLiteralLength`.
-- **BREAKING CHANGE**: `StringExtensions.GetVerbatimLiteralLength` and `CharReadOnlySpanExtensions.GetVerbatimLiteralLength` are renamed to `ComputeVerbatimLiteralLength`.
+- **BREAKING CHANGE**: `Louis.Text.StringExtensions.GetLiteralLength` and `Louis.Text.CharReadOnlySpanExtensions.GetLiteralLength` are renamed to `ComputeLiteralLength`.
+- **BREAKING CHANGE**: `Louis.Text.StringExtensions.GetQuotedLiteralLength` and `Louis.Text.CharReadOnlySpanExtensions.GetQuotedLiteralLength` are renamed to `ComputeQuotedLiteralLength`.
+- **BREAKING CHANGE**: `Louis.Text.StringExtensions.GetVerbatimLiteralLength` and `Louis.Text.CharReadOnlySpanExtensions.GetVerbatimLiteralLength` are renamed to `ComputeVerbatimLiteralLength`.
 - **BREAKING CHANGE**: `Utf8Utility.GetMaxCharsInBytes` is renamed to `ComputeMaxCharsInBytes`.
 - **BREAKING CHANGE**: `Louis.IO.ReadOnlyMemoryStream` is removed, and `System.IO.ReadOnlyMemoryStream` of .NET 11 replaces it.
 - **BREAKING CHANGE**: `Louis` and `Louis.Hosting` no longer depend on `CommunityToolkit.Diagnostics`, so a project that used `Guard` or `ThrowHelper` through them must reference the package itself.
