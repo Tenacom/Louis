@@ -6,6 +6,4 @@ namespace Louis.Text;
 /// <summary>
 /// Provides extension methods for strings.
 /// </summary>
-public static partial class StringExtensions
-{
-}
+public static partial class StringExtensions;

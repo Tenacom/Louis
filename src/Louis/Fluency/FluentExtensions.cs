@@ -6,6 +6,4 @@ namespace Louis.Fluency;
 /// <summary>
 /// Provides generic extension methods to perform simple operations with fluent syntax.
 /// </summary>
-public static partial class FluentExtensions
-{
-}
+public static partial class FluentExtensions;

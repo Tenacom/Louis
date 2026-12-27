@@ -9,6 +9,4 @@ namespace Louis.Collections;
 /// <summary>
 /// Provides extension methods for types implementing <see cref="IEnumerable"/> or <see cref="IEnumerable{T}"/>.
 /// </summary>
-public static partial class EnumerableExtensions
-{
-}
+public static partial class EnumerableExtensions;

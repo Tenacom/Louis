@@ -70,32 +70,12 @@ internal static class ThrowNewRules
         // Public is the one property of the attribute that code can set, so a named argument is a value of Public.
         isPublic = attribute.NamedArguments.Any(static pair => Equals(pair.Value.Value, true));
         var isValidClass = @class is { IsStatic: true, ContainingType: null, IsGenericType: false } && IsPartial(@class);
-        if (compilation.LanguageVersion < ExtensionLanguageVersion)
-        {
-            return ThrowNewProblem.LanguageVersion;
-        }
-
-        if (!isValidClass)
-        {
-            return ThrowNewProblem.InvalidExtensionClass;
-        }
-
-        if (exceptionType is null)
-        {
-            return ThrowNewProblem.UnresolvedExceptionType;
-        }
-
-        if (exceptionType is INamedTypeSymbol { IsUnboundGenericType: true })
-        {
-            return ThrowNewProblem.UnboundExceptionType;
-        }
-
-        if (exceptionType is not INamedTypeSymbol namedType || !IsExceptionType(namedType, compilation))
-        {
-            return ThrowNewProblem.NotExceptionType;
-        }
-
-        return namedType.IsAbstract ? ThrowNewProblem.AbstractExceptionType
+        return compilation.LanguageVersion < ExtensionLanguageVersion ? ThrowNewProblem.LanguageVersion
+            : !isValidClass ? ThrowNewProblem.InvalidExtensionClass
+            : exceptionType is null ? ThrowNewProblem.UnresolvedExceptionType
+            : exceptionType is INamedTypeSymbol { IsUnboundGenericType: true } ? ThrowNewProblem.UnboundExceptionType
+            : exceptionType is not INamedTypeSymbol namedType || !IsExceptionType(namedType, compilation) ? ThrowNewProblem.NotExceptionType
+            : namedType.IsAbstract ? ThrowNewProblem.AbstractExceptionType
             : isPublic && !IsPublicEverywhere(namedType) ? ThrowNewProblem.NonPublicExceptionType
             : !GetPublicConstructors(namedType).Any() ? ThrowNewProblem.NoPublicConstructor
             : ThrowNewProblem.None;

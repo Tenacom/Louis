@@ -19,22 +19,22 @@ internal enum CollectionKind
     /// <summary>
     /// An <see cref="IList{T}"/>.
     /// </summary>
-    IList,
+    ListInterface,
 
     /// <summary>
     /// An <see cref="IReadOnlyList{T}"/>.
     /// </summary>
-    IReadOnlyList,
+    ReadOnlyListInterface,
 
     /// <summary>
     /// An <see cref="ICollection{T}"/>.
     /// </summary>
-    ICollection,
+    CollectionInterface,
 
     /// <summary>
     /// An <see cref="IReadOnlyCollection{T}"/>.
     /// </summary>
-    IReadOnlyCollection,
+    ReadOnlyCollectionInterface,
 
     /// <summary>
     /// A <see cref="Memory{T}"/>.

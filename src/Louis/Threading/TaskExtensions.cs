@@ -8,6 +8,4 @@ namespace Louis.Threading;
 /// <summary>
 /// Provides extension methods for <see cref="Task"/> and <see cref="Task{T}"/> objects.
 /// </summary>
-public static partial class TaskExtensions
-{
-}
+public static partial class TaskExtensions;

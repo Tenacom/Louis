@@ -37,6 +37,7 @@ partial class FluentExtensions
             Param.NotNull(action);
             Param.NotNull(sequence);
 
+            // ReSharper disable once LoopCanBeConvertedToQuery // Aggregate would need a lambda that captures action
             foreach (var item in sequence)
             {
                 @this = action(@this, item);
@@ -107,6 +108,8 @@ partial class FluentExtensions
             Param.NotNull(sequence);
 
             var index = 0;
+
+            // ReSharper disable once LoopCanBeConvertedToQuery // Aggregate would need a lambda that captures action
             foreach (var item in sequence)
             {
                 @this = action(@this, item, index++);

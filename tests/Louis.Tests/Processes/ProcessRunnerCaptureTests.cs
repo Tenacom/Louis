@@ -53,15 +53,15 @@ internal sealed class ProcessRunnerCaptureTests
     [Test]
     public async Task RunAsync_WithMoreOutputThanAPipeHolds_CapturesBothStreams(CancellationToken cancellationToken)
     {
-        const int LineCount = 20_000;
-        const int LineLength = 100;
+        const int lineCount = 20_000;
+        const int lineLength = 100;
 
         var result = await _runner.RunAsync(
             ChildProcess.Executable,
-            ChildProcess.Arguments($"flood:{LineCount}"),
+            ChildProcess.Arguments($"flood:{lineCount}"),
             cancellationToken: cancellationToken);
 
-        var expectedLength = LineCount * (LineLength + NewLine.Length);
+        var expectedLength = lineCount * (lineLength + NewLine.Length);
         await Assert.That(result.StandardOutput.Length).IsEqualTo(expectedLength);
         await Assert.That(result.StandardError.Length).IsEqualTo(expectedLength);
         await Assert.That(result.StandardOutput).StartsWith("00000000 x");
@@ -95,20 +95,20 @@ internal sealed class ProcessRunnerCaptureTests
     [NotInParallel]
     public async Task RunAsync_WithEnvironment_AddsReplacesAndRemovesVariables(CancellationToken cancellationToken)
     {
-        const string Added = "LOUIS_TESTS_ADDED";
-        const string Replaced = "LOUIS_TESTS_REPLACED";
-        const string Removed = "LOUIS_TESTS_REMOVED";
-        const string Inherited = "LOUIS_TESTS_INHERITED";
-        Environment.SetEnvironmentVariable(Replaced, "original");
-        Environment.SetEnvironmentVariable(Removed, "original");
-        Environment.SetEnvironmentVariable(Inherited, "original");
+        const string added = "LOUIS_TESTS_ADDED";
+        const string replaced = "LOUIS_TESTS_REPLACED";
+        const string removed = "LOUIS_TESTS_REMOVED";
+        const string inherited = "LOUIS_TESTS_INHERITED";
+        Environment.SetEnvironmentVariable(replaced, "original");
+        Environment.SetEnvironmentVariable(removed, "original");
+        Environment.SetEnvironmentVariable(inherited, "original");
         try
         {
-            var environment = new Dictionary<string, string?> { [Added] = "added", [Replaced] = "replaced", [Removed] = null };
+            var environment = new Dictionary<string, string?> { [added] = "added", [replaced] = "replaced", [removed] = null };
 
             var result = await _runner.RunAsync(
                 ChildProcess.Executable,
-                ChildProcess.Arguments($"env:{Added}", $"env:{Replaced}", $"env:{Removed}", $"env:{Inherited}"),
+                ChildProcess.Arguments($"env:{added}", $"env:{replaced}", $"env:{removed}", $"env:{inherited}"),
                 new ProcessRunOptions { Environment = environment },
                 cancellationToken);
 
@@ -116,9 +116,9 @@ internal sealed class ProcessRunnerCaptureTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable(Replaced, null);
-            Environment.SetEnvironmentVariable(Removed, null);
-            Environment.SetEnvironmentVariable(Inherited, null);
+            Environment.SetEnvironmentVariable(replaced, null);
+            Environment.SetEnvironmentVariable(removed, null);
+            Environment.SetEnvironmentVariable(inherited, null);
         }
     }
 

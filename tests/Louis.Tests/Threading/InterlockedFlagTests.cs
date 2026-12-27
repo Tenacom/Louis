@@ -28,6 +28,7 @@ internal sealed partial class InterlockedFlagTests
     [Arguments(true)]
     public async Task Value_Set_ChangesValue(bool value)
     {
+        // ReSharper disable once UseObjectOrCollectionInitializer // The code emphasizes that Value is set after the initialization.
         var flag = new InterlockedFlag(!value);
 
         flag.Value = value;

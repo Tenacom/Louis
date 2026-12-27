@@ -2,7 +2,6 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Collections.Immutable;
-using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Basic.Reference.Assemblies;
@@ -82,12 +81,9 @@ internal static class TestCompiler
     {
         using var image = new MemoryStream();
         var result = Compile([source], [.. NetStandard20.References.All], LanguageVersion.CSharp14, assemblyName).Emit(image);
-        if (!result.Success)
-        {
-            throw new InvalidOperationException($"The library {assemblyName} does not compile: {result.Diagnostics[0]}");
-        }
-
-        return MetadataReference.CreateFromImage(image.ToArray());
+        return result.Success
+            ? MetadataReference.CreateFromImage(image.ToArray())
+            : InvalidOperationException.ThrowNew<MetadataReference>($"The library {assemblyName} does not compile: {result.Diagnostics[0]}");
     }
 
     /// <summary>
@@ -127,16 +123,18 @@ internal static class TestCompiler
 
     private static string GetGeneratorVersion()
     {
-        var attribute = typeof(ThrowNewGenerator).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
-        Debug.Assert(attribute is not null, "The build gives every assembly an informational version.");
+        var attribute = typeof(ThrowNewGenerator).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?? InvalidOperationException.ThrowNew<AssemblyInformationalVersionAttribute>("Missing AssemblyInformationalVersionAttribute in assembly");
+
         return attribute.InformationalVersion;
     }
 
     // The assemblies of the runtime that runs the tests, and the Louis assembly, which holds the two attributes.
     private static ImmutableArray<MetadataReference> GetCurrentReferences()
     {
-        var trustedAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-        Debug.Assert(trustedAssemblies is not null, "The runtime sets the list of its assemblies for every application.");
+        var trustedAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string
+            ?? InvalidOperationException.ThrowNew<string>("Missing TRUSTED_PLATFORM_ASSEMBLIES in app context");
+
         var runtimeDirectory = RuntimeEnvironment.GetRuntimeDirectory();
         return [
             .. trustedAssemblies.Split(Path.PathSeparator)

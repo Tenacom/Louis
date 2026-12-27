@@ -3,21 +3,24 @@
 
 using Louis.Diagnostics;
 
-partial class ThrowNewAttributeTests
+internal partial class ThrowNewAttributeTests
 {
     private sealed partial class TestException : Exception
     {
+        // ReSharper disable once MemberCanBePrivate.Local // a ThrowNew method has the accessibility of its constructor
         [ThrowNew]
         public TestException()
         {
         }
 
+        // ReSharper disable once MemberCanBePrivate.Local // a ThrowNew method has the accessibility of its constructor
         [ThrowNew]
         public TestException(string message)
             : base(message)
         {
         }
 
+        // ReSharper disable once MemberCanBePrivate.Local // a ThrowNew method has the accessibility of its constructor
         [ThrowNew]
         public TestException(string message, Exception? innerException)
             : base(message, innerException)

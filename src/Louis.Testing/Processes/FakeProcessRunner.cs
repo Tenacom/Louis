@@ -135,6 +135,7 @@ public sealed class FakeProcessRunner : IProcessRunner
         }
 
         var options = run.Options;
+        // ReSharper disable once InlineTemporaryVariable // With onRun, we only invoke the getter once
         var outcome = OnRun is { } onRun
             ? onRun(run.Executable, run.Arguments, options)
             : new ProcessResult(commandLine, 0, string.Empty, string.Empty, TimeSpan.Zero);

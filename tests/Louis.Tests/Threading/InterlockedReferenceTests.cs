@@ -48,6 +48,7 @@ internal sealed partial class InterlockedReferenceTests
     [Test]
     public async Task Value_SetToNull_ClearsValue()
     {
+        // ReSharper disable once UseObjectOrCollectionInitializer // The code emphasizes that Value is set after the initialization.
         var reference = new InterlockedReference<TestItem>(new TestItem(1));
 
         reference.Value = null;

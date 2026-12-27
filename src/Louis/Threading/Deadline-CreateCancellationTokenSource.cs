@@ -34,20 +34,20 @@ partial struct Deadline
             return new();
         }
 
-        if (timeout == TimeSpan.Zero)
+        if (timeout != TimeSpan.Zero)
         {
-            // With a delay of zero, the constructor of .NET Framework starts a timer,
-            // which cancels the source on the thread pool, after the constructor returns.
-            var source = new CancellationTokenSource();
-            source.Cancel();
-            return source;
+#if NET8_0_OR_GREATER
+            return new(timeout, TimeProvider);
+#else
+            return TimeProvider.CreateCancellationTokenSource(timeout);
+#endif
         }
 
-#if NET8_0_OR_GREATER
-        return new(timeout, TimeProvider);
-#else
-        return TimeProvider.CreateCancellationTokenSource(timeout);
-#endif
+        // With a delay of zero, the constructor of .NET Framework starts a timer,
+        // which cancels the source on the thread pool, after the constructor returns.
+        var source = new CancellationTokenSource();
+        source.Cancel();
+        return source;
     }
 
     // Returns the timeout that sets a timer of the clock to fire when this deadline expires:

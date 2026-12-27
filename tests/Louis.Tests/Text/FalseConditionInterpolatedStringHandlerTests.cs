@@ -106,6 +106,7 @@ internal sealed class FalseConditionInterpolatedStringHandlerTests
     [Test]
     public async Task AppendFormatted_WithString_AppendsString()
     {
+        // ReSharper disable once StringLiteralAsInterpolationArgument // a string in a hole is the case under test
         await Assert.That(FormatUnless(false, $"{"abc"}")).IsEqualTo("abc");
     }
 

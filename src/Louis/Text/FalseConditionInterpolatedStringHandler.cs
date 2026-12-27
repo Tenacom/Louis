@@ -68,12 +68,14 @@ public struct FalseConditionInterpolatedStringHandler
         out bool shouldAppend)
     {
         shouldAppend = !condition;
-        if (shouldAppend)
+        if (!shouldAppend)
         {
-            var builder = new StringBuilder();
-            _handler = new(literalLength, formattedCount, builder);
-            _builder = builder;
+            return;
         }
+
+        var builder = new StringBuilder();
+        _handler = new(literalLength, formattedCount, builder);
+        _builder = builder;
     }
 
     /// <summary>

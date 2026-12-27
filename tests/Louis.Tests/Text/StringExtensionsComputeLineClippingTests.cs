@@ -56,13 +56,13 @@ internal sealed class StringExtensionsComputeLineClippingTests
     [Arguments(" \n\t\r\n  ")]
     public async Task ComputeLineClipping_OnBlankLinesAlone_ReturnsDefault(string input)
     {
-        await Assert.That(input.ComputeLineClipping(1, 1)).IsEqualTo(default(LineClipping));
+        await Assert.That(input.ComputeLineClipping(1, 1)).IsEqualTo(default);
     }
 
     [Test]
     public async Task ComputeLineClipping_WithNullString_ReturnsDefault()
     {
-        await Assert.That(((string?)null).ComputeLineClipping(2, 2)).IsEqualTo(default(LineClipping));
+        await Assert.That(((string?)null).ComputeLineClipping(2, 2)).IsEqualTo(default);
     }
 
     [Test]

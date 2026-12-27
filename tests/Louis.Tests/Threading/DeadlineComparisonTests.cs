@@ -278,7 +278,6 @@ internal sealed class DeadlineComparisonTests
     public async Task EarliestOf_WithEmptySequence_ReturnsEternal()
     {
         await Assert.That(Deadline.EarliestOf()).IsEqualTo(Deadline.Eternal);
-        await Assert.That(Deadline.EarliestOf([])).IsEqualTo(Deadline.Eternal);
     }
 
     [Test]
@@ -404,7 +403,6 @@ internal sealed class DeadlineComparisonTests
     public async Task LatestOf_WithEmptySequence_ReturnsExpired()
     {
         await Assert.That(Deadline.LatestOf()).IsEqualTo(Deadline.Expired);
-        await Assert.That(Deadline.LatestOf([])).IsEqualTo(Deadline.Expired);
     }
 
     [Test]

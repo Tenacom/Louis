@@ -32,7 +32,7 @@ internal sealed class FluentExtensionsIfNotNullTests
     public async Task IfNotNull_WithStructArgAndNullFluentAction_ThrowsArgumentNullException()
     {
         // ! Null on purpose: testing null detection
-        static void Act() => new List<int>().IfNotNull(5, (FluentAction<List<int>, int>)null!);
+        static void Act() => new List<int>().IfNotNull<List<int>, int>(5, null!);
 
         await Assert.That(Act).Throws<ArgumentNullException>().WithParameterName("then");
     }

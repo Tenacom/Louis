@@ -3,7 +3,7 @@
 
 using Louis.Diagnostics;
 
-partial class ExceptionExtensionsIsCriticalErrorTests
+internal partial class ExceptionExtensionsIsCriticalErrorTests
 {
 #pragma warning disable CA1032 // Implement standard exception constructors - a test fake needs the parameterless one alone
     private sealed class TestCriticalException : Exception, ICriticalError;

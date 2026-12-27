@@ -58,13 +58,13 @@ internal sealed class CharReadOnlySpanExtensionsComputeLineClippingTests
     {
         var result = input.AsSpan().ComputeLineClipping(1, 1);
 
-        await Assert.That(result).IsEqualTo(default(LineClipping));
+        await Assert.That(result).IsEqualTo(default);
     }
 
     [Test]
     public async Task ComputeLineClipping_OnEveryShortText_FindsTheLinesOfAForwardScan()
     {
-        const int MaxLines = 4;
+        const int maxLines = 4;
         var failures = new List<string>();
         foreach (var text in BuildShortTexts(maxLength: 6))
         {
@@ -76,9 +76,9 @@ internal sealed class CharReadOnlySpanExtensionsComputeLineClippingTests
 
             var boundaries = TrimBlankLines(text, allBoundaries);
             var lineCount = boundaries.Count - 1;
-            for (var headLines = 0; headLines <= MaxLines; headLines++)
+            for (var headLines = 0; headLines <= maxLines; headLines++)
             {
-                for (var tailLines = 0; tailLines <= MaxLines; tailLines++)
+                for (var tailLines = 0; tailLines <= maxLines; tailLines++)
                 {
                     var isClipped = lineCount > headLines + tailLines + 1;
                     var headLineCount = isClipped ? headLines : lineCount;

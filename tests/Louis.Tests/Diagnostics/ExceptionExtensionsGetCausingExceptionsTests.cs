@@ -110,12 +110,7 @@ internal sealed class ExceptionExtensionsGetCausingExceptionsTests
 
         // foreach over an IEnumerable calls the non-generic GetEnumerator.
         // Cast<object> would use the generic one, because IEnumerable<Exception> is an IEnumerable<object> by covariance.
-        var actual = new List<object>();
-        foreach (var item in nonGeneric)
-        {
-            actual.Add(item);
-        }
-
+        List<object> actual = [.. nonGeneric];
         await Assert.That(actual).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 }

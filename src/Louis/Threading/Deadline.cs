@@ -357,7 +357,8 @@ public readonly partial struct Deadline : IEquatable<Deadline>
         => ReferenceEquals(_timeProvider, other._timeProvider) && _timestamp == other._timestamp;
 
     /// <inheritdoc/>
-    public override int GetHashCode() => (RuntimeHelpers.GetHashCode(_timeProvider), _timestamp).GetHashCode();
+    public override int GetHashCode()
+        => HashCode.Combine(RuntimeHelpers.GetHashCode(_timeProvider), _timestamp);
 
     /// <summary>
     /// Returns a string that describes the state of this deadline.
@@ -439,18 +440,18 @@ public readonly partial struct Deadline : IEquatable<Deadline>
     // so that only an expired deadline has no remaining time.
     private static TimeSpan ToTimeSpan(ulong units, ulong frequency)
     {
-        const ulong MaxTicks = long.MaxValue;
-        const ulong MaxUnitsForUInt64Product = ulong.MaxValue / TicksPerSecond;
+        const ulong maxTicks = long.MaxValue;
+        const ulong maxUnitsForUInt64Product = ulong.MaxValue / TicksPerSecond;
 
         var seconds = units / frequency;
         var subsecondUnits = units % frequency;
 
         // A decimal holds the product that a ulong cannot, and enough decimal places of the quotient to round it up.
-        var subsecondTicks = subsecondUnits <= MaxUnitsForUInt64Product
+        var subsecondTicks = subsecondUnits <= maxUnitsForUInt64Product
             ? DivideRoundingUp(subsecondUnits * TicksPerSecond, frequency)
             : (ulong)decimal.Ceiling((decimal)subsecondUnits * TicksPerSecond / frequency);
 
-        var fits = seconds <= (MaxTicks - subsecondTicks) / TicksPerSecond;
+        var fits = seconds <= (maxTicks - subsecondTicks) / TicksPerSecond;
         return fits ? new((long)(seconds * TicksPerSecond + subsecondTicks)) : TimeSpan.MaxValue;
     }
 

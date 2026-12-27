@@ -18,7 +18,7 @@ internal sealed class TextEditTests
     [Test]
     public async Task Initializer_SetsTheProperties()
     {
-        var edit = new TextEdit(1, 2, "abc") with { Start = 3, Length = 4, Text = "def" };
+        var edit = new TextEdit(1, 2, "abc") { Start = 3, Length = 4, Text = "def" };
 
         await Assert.That(edit).IsEqualTo(new TextEdit(3, 4, "def"));
     }

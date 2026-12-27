@@ -174,26 +174,26 @@ public sealed class ProcessRunner : IProcessRunner
         // An aborted run does not wait for that process.
         var streamsTask = Task.WhenAll(inputTask, outputTask, errorTask);
         _ = await Task.WhenAny(streamsTask, Task.Delay(Timeout.Infinite, abortToken)).ConfigureAwait(false);
-        if (abortToken.IsCancellationRequested)
+        if (!abortToken.IsCancellationRequested)
         {
-            // Nothing takes the outcome of the stream tasks of an aborted run, so an exception of theirs would count as unobserved.
-            _ = streamsTask.ContinueWith(
-                static task => _ = task.Exception,
-                CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
-                TaskScheduler.Default);
-
-            // A line callback may be running, and the caller must not find it running after the run has thrown.
-            // abortToken ends the read that follows the callback, so each task ends as soon as its callback returns.
-            // The run does not wait for inputTask, because the stream of the caller may ignore its token.
-            await ((Task)outputTask).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-            await ((Task)errorTask).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-            failure?.Throw();
-            throw new OperationCanceledException(cancellationToken);
+            // A run that was not aborted gets here when every stream task has ended, and none has failed.
+            return (await outputTask.ConfigureAwait(false), await errorTask.ConfigureAwait(false));
         }
 
-        // A run that was not aborted gets here when every stream task has ended, and none has failed.
-        return (await outputTask.ConfigureAwait(false), await errorTask.ConfigureAwait(false));
+        // Nothing takes the outcome of the stream tasks of an aborted run, so an exception of theirs would count as unobserved.
+        _ = streamsTask.ContinueWith(
+            static task => _ = task.Exception,
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+
+        // A line callback may be running, and the caller must not find it running after the run has thrown.
+        // abortToken ends the read that follows the callback, so each task ends as soon as its callback returns.
+        // The run does not wait for inputTask, because the stream of the caller may ignore its token.
+        await ((Task)outputTask).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        await ((Task)errorTask).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        failure?.Throw();
+        throw new OperationCanceledException(cancellationToken);
 
         // Aborts the run because of a failure of a stream task. The first failure is the exception that the run throws.
         void Abort(Exception exception)

@@ -12,7 +12,12 @@ partial class ParamExtensions
     private static bool BitwiseEquals<T>(T value, T target)
         where T : unmanaged
     {
+#if NET8_0_OR_GREATER
+        Span<T> values = [value, target];
+#else
+        // Without inline arrays, the collection expression above would allocate an array. This statement does the same on the stack.
         Span<T> values = stackalloc T[] { value, target };
+#endif
         var bytes = MemoryMarshal.AsBytes(values);
         var size = bytes.Length / 2;
         return bytes[..size].SequenceEqual(bytes[size..]);

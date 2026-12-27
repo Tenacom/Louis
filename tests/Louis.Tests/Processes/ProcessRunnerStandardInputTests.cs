@@ -15,7 +15,7 @@ internal sealed class ProcessRunnerStandardInputTests
     [Test]
     public async Task RunAsync_WithStandardInput_ChildReadsItFromCurrentPosition(CancellationToken cancellationToken)
     {
-        using var input = new MemoryStream("skipped\nalpha\nbeta\n"u8.ToArray());
+        using var input = new MemoryStream([.."skipped\nalpha\nbeta\n"u8]);
         input.Position = "skipped\n".Length;
 
         var result = await _runner.RunAsync(

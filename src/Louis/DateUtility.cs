@@ -6,6 +6,4 @@ namespace Louis;
 /// <summary>
 /// Provides utility methods to work with dates.
 /// </summary>
-public static partial class DateUtility
-{
-}
+public static partial class DateUtility;

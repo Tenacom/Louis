@@ -50,12 +50,7 @@ internal static class TextEditHelper
     // Applies the edits that SortAndCheck returned for a text of the same length.
     public static string Apply(ReadOnlySpan<char> text, TextEdit[] sortedEdits)
     {
-        var resultLength = text.Length;
-        foreach (var edit in sortedEdits)
-        {
-            resultLength = checked(resultLength + edit.Text.Length - edit.Length);
-        }
-
+        var resultLength = checked(text.Length + sortedEdits.Sum(static edit => edit.Text.Length - edit.Length));
         var result = new char[resultLength];
         var destination = result.AsSpan();
         var position = 0;

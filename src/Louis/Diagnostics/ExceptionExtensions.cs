@@ -6,6 +6,4 @@ namespace Louis.Diagnostics;
 /// <summary>
 /// Provides extension methods for exceptions.
 /// </summary>
-public static partial class ExceptionExtensions
-{
-}
+public static partial class ExceptionExtensions;

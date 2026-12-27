@@ -3,7 +3,7 @@
 
 using Louis.Diagnostics;
 
-partial class ThrowNewAttributeTests
+internal partial class ThrowNewAttributeTests
 {
     // The class has a primary constructor alone, because its test is about the methods of that constructor.
 #pragma warning disable CA1032 // Implement standard exception constructors

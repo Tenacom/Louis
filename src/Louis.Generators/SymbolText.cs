@@ -163,13 +163,15 @@ internal static class SymbolText
         {
             // The text of a symbol is its full name, which a type that is neither nested nor generic can take after "global::".
             var name = $"{attribute.AttributeClass}";
-            if (names.Contains(name))
+            if (!names.Contains(name))
             {
-                var arguments = attribute.ConstructorArguments
-                    .Select(static argument => Constant(argument.Value, argument.Type))
-                    .Concat(attribute.NamedArguments.Select(static pair => $"{pair.Key} = {Constant(pair.Value.Value, pair.Value.Type)}"));
-                yield return $"global::{name}({string.Join(", ", arguments)})";
+                continue;
             }
+
+            var arguments = attribute.ConstructorArguments
+                .Select(static argument => Constant(argument.Value, argument.Type))
+                .Concat(attribute.NamedArguments.Select(static pair => $"{pair.Key} = {Constant(pair.Value.Value, pair.Value.Type)}"));
+            yield return $"global::{name}({string.Join(", ", arguments)})";
         }
     }
 

@@ -13,7 +13,7 @@ internal sealed class ParamCheckRefTests
         static CheckOutcome Start()
         {
             ReadOnlySpan<int> items = new int[3];
-            RefParam<ReadOnlySpan<int>> param = Param.CheckRef(items);
+            var param = Param.CheckRef(items);
             return new(param.Value == items, param.Name);
         }
 

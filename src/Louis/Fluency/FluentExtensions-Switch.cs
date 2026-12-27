@@ -275,11 +275,13 @@ partial class FluentExtensions
 
             foreach (var (comparand, action) in cases)
             {
-                if (comparer.Equals(value, comparand))
+                if (!comparer.Equals(value, comparand))
                 {
-                    action?.Invoke(@this);
-                    return @this;
+                    continue;
                 }
+
+                action?.Invoke(@this);
+                return @this;
             }
 
             @default?.Invoke(@this);

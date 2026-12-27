@@ -80,13 +80,13 @@ partial class CharReadOnlySpanExtensions
             }
 
             // A caller shows one line in place of the omitted lines, so omitting a single line gains nothing.
-            if (omittedLineCount <= 1)
+            if (omittedLineCount > 1)
             {
-                var lineCount = headLineCount + omittedLineCount + tailLineCount;
-                return new(new(start, end), new(end, end), lineCount, 0, 0);
+                return new(new(start, headEnd), new(tailStart, end), headLineCount, tailLineCount, omittedLineCount);
             }
 
-            return new(new(start, headEnd), new(tailStart, end), headLineCount, tailLineCount, omittedLineCount);
+            var lineCount = headLineCount + omittedLineCount + tailLineCount;
+            return new(new(start, end), new(end, end), lineCount, 0, 0);
         }
     }
 }

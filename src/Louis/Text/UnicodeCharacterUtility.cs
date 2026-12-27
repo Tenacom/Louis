@@ -88,7 +88,11 @@ public static class UnicodeCharacterUtility
     /// </returns>
     public static bool IsValidIdentifier([NotNullWhen(true)] string? name)
     {
-        if (name is null || name.Length == 0)
+#if NETCOREAPP3_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER
+        if (string.IsNullOrEmpty(name))
+#else
+        if (name is null or { Length: 0 })
+#endif
         {
             return false;
         }

@@ -167,7 +167,7 @@ internal sealed class ParamExtensionsTypesTests
         object value = "abc";
 
         // The declared type proves that the chain takes the checked type.
-        Param<string> param = Param.Check(value).OfType<string>();
+        var param = Param.Check(value).OfType<string>();
 
         await Assert.That(param.Value).IsSameReferenceAs(value);
         await Assert.That(param.Name).IsEqualTo("value");
@@ -178,7 +178,7 @@ internal sealed class ParamExtensionsTypesTests
     {
         object value = 42;
 
-        Param<int> param = Param.Check(value).OfType<int>();
+        var param = Param.Check(value).OfType<int>();
 
         await Assert.That(param.Value).IsEqualTo(42);
         await Assert.That(param.Name).IsEqualTo("value");
@@ -232,7 +232,7 @@ internal sealed class ParamExtensionsTypesTests
     {
         object value = new MemoryStream();
 
-        Param<Stream> param = Param.Check(value).AssignableTo<Stream>();
+        var param = Param.Check(value).AssignableTo<Stream>();
 
         await Assert.That(param.Value).IsSameReferenceAs(value);
         await Assert.That(param.Name).IsEqualTo("value");

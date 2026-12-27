@@ -16,22 +16,24 @@ internal sealed class CharReadOnlySpanExtensionsApplyEditsTests
     [Test]
     public async Task ApplyEdits_OnEveryTripleOfEdits_AgreesWithAModelOfTheRules()
     {
-        const string Text = "abc";
+        const string text = "abc";
         var failures = new List<string>();
-        foreach (var first in BuildEdits(Text.Length, "X"))
+        foreach (var first in BuildEdits(text.Length, "X"))
         {
-            foreach (var second in BuildEdits(Text.Length, "Y"))
+            foreach (var second in BuildEdits(text.Length, "Y"))
             {
-                foreach (var third in BuildEdits(Text.Length, "Z"))
+                foreach (var third in BuildEdits(text.Length, "Z"))
                 {
                     TextEdit[] edits = [first, second, third];
-                    var expected = ApplyByTheRules(Text, edits);
-                    var actual = ApplyOrNull(Text, edits);
-                    if (actual != expected)
+                    var expected = ApplyByTheRules(text, edits);
+                    var actual = ApplyOrNull(text, edits);
+                    if (actual == expected)
                     {
-                        var description = string.Join(", ", edits.Select(static edit => (edit.Start, edit.Length, edit.Text)));
-                        failures.Add($"{description}: expected {expected.ToQuotedLiteral()}, got {actual.ToQuotedLiteral()}");
+                        continue;
                     }
+
+                    var description = string.Join(", ", edits.Select(static edit => (edit.Start, edit.Length, edit.Text)));
+                    failures.Add($"{description}: expected {expected.ToQuotedLiteral()}, got {actual.ToQuotedLiteral()}");
                 }
             }
         }

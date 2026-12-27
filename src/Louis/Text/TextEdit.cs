@@ -93,5 +93,6 @@ public readonly struct TextEdit : IEquatable<TextEdit>
     public bool Equals(TextEdit other) => (Start, Length, Text).Equals((other.Start, other.Length, other.Text));
 
     /// <inheritdoc/>
-    public override int GetHashCode() => (Start, Length, Text).GetHashCode();
+    public override int GetHashCode()
+        => HashCode.Combine(Start, Length, Text);
 }

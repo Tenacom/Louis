@@ -6,6 +6,4 @@ namespace Louis.Text;
 /// <summary>
 /// Provides extension methods for read-only spans of characters.
 /// </summary>
-public static partial class CharReadOnlySpanExtensions
-{
-}
+public static partial class CharReadOnlySpanExtensions;

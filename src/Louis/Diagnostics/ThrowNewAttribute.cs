@@ -42,7 +42,7 @@ namespace Louis.Diagnostics;
 /// </code>
 /// </example>
 /// <seealso cref="ThrowNewForAttribute"/>
-[AttributeUsage(AttributeTargets.Constructor, Inherited = false)]
+[AttributeUsage(AttributeTargets.Constructor)]
 public sealed class ThrowNewAttribute : Attribute
 {
     /// <summary>

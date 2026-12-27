@@ -39,6 +39,4 @@ namespace Louis.Diagnostics;
 // On older runtimes, StackTraceHiddenAttribute can only be detected by a custom stack trace formatter
 // that looks for it by name.
 [StackTraceHidden]
-public static partial class ParamExtensions
-{
-}
+public static partial class ParamExtensions;

@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Louis.Diagnostics;
 
 namespace Louis.Threading;
@@ -21,16 +22,7 @@ partial struct Deadline
     /// Of the deadlines that <see cref="Compare"/> reports as expiring together, it returns the first in the sequence.</para>
     /// </remarks>
     public static Deadline EarliestOf(params IEnumerable<Deadline> deadlines)
-    {
-        Param.NotNull(deadlines);
-        var result = Eternal;
-        foreach (var deadline in deadlines)
-        {
-            result = EarliestOf(result, deadline);
-        }
-
-        return result;
-    }
+        => Param.NotNull(deadlines).Aggregate(Eternal, EarliestOf);
 
     /// <summary>
     /// Returns the one of four deadlines that expires first.

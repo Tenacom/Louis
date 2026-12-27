@@ -467,7 +467,7 @@ partial class StringBuilderExtensions
             var tailStart = chars.Length - tailLength;
             @this.EnsureCapacity(@this.Length + 2 + headLength + (int)ellipsisLength + tailLength);
             return @this.Append('"')
-                        .AppendQuotedLiteralCore(chars[0..headLength])
+                        .AppendQuotedLiteralCore(chars[..headLength])
                         .AppendEllipsis(useUnicodeEllipsis)
                         .AppendQuotedLiteralCore(chars[tailStart..])
                         .Append('"');
@@ -495,7 +495,7 @@ partial class StringBuilderExtensions
             var tailStart = chars.Length - tailLength;
             @this.EnsureCapacity(@this.Length + 3 + headLength + (int)ellipsisLength + tailLength);
             return @this.Append(@"@""")
-                        .AppendVerbatimLiteralCore(chars[0..headLength])
+                        .AppendVerbatimLiteralCore(chars[..headLength])
                         .AppendEllipsis(useUnicodeEllipsis)
                         .AppendVerbatimLiteralCore(chars[tailStart..])
                         .Append('"');

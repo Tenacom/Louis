@@ -3,7 +3,7 @@
 
 using System.Globalization;
 
-partial class InterlockedReferenceTests
+internal partial class InterlockedReferenceTests
 {
     // Two instances with the same id are equal, so that a test tells reference equality from value equality.
     private sealed class TestItem(int id)

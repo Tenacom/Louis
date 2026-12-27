@@ -103,9 +103,9 @@ internal sealed class FakeProcessRunnerTests
     [Test]
     public async Task RunAsync_FromSeveralThreads_RecordsEveryRun()
     {
-        const int RunCount = 200;
+        const int runCount = 200;
         var runner = new FakeProcessRunner();
-        string[] arguments = [.. Enumerable.Range(0, RunCount).Select(index => index.ToString(CultureInfo.InvariantCulture))];
+        string[] arguments = [.. Enumerable.Range(0, runCount).Select(index => index.ToString(CultureInfo.InvariantCulture))];
 
         _ = await Task.WhenAll(arguments.Select(argument => Task.Run(() => runner.RunAsync("tool", [argument]))));
 

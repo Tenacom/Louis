@@ -8,7 +8,12 @@ root = false
 resharper_arrange_method_or_operator_body_highlighting = none
 
 # TUnit test methods must be public instance methods, so "member can be made static" is a trap here.
+# For the same reason, a test class can never be static.
 resharper_member_can_be_made_static_global_highlighting = none
+resharper_convert_to_static_class_highlighting = none
+
+# TUnit0015 requires a CancellationToken parameter in every test under [Timeout], even when no call in the test accepts it.
+resharper_unused_parameter_global_highlighting = none
 
 # Local functions go wherever they make the test easiest to read, free of placement and separation rules
 resharper_move_local_function_after_jump_statement_highlighting = none
@@ -37,3 +42,6 @@ dotnet_diagnostic.IDE0058.severity = none
 
 # Elements should be documented - test code is self-describing
 dotnet_diagnostic.SA1600.severity = none
+
+# Use LibraryImportAttribute instead of DllImportAttribute - a test program gains nothing from compile-time marshalling
+dotnet_diagnostic.SYSLIB1054.severity = none

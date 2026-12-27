@@ -52,16 +52,16 @@ internal abstract class TaskExtensionsDeadlineTestsBase
     [Test]
     public async Task WaitAsync_WhenTheTaskFails_ThrowsItsException(CancellationToken cancellationToken)
     {
-        const string Message = "The operation failed.";
+        const string message = "The operation failed.";
 
         var clock = new FakeTimeProvider();
         var deadline = Deadline.SetIn(TimeSpan.FromSeconds(5), clock);
         var source = new TaskCompletionSource<int>();
 
         var wait = WaitAsync(source.Task, deadline, cancellationToken);
-        source.SetException(new InvalidOperationException(Message));
+        source.SetException(new InvalidOperationException(message));
 
-        await Assert.That(() => wait).Throws<InvalidOperationException>().WithMessage(Message, StringComparison.Ordinal);
+        await Assert.That(() => wait).Throws<InvalidOperationException>().WithMessage(message, StringComparison.Ordinal);
     }
 
     [Test]

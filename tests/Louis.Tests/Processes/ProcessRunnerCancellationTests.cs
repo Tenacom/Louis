@@ -67,11 +67,13 @@ internal sealed class ProcessRunnerCancellationTests
         var spawnedProcessId = 0;
         void CancelOnProcessId(string line)
         {
-            if (TryGetSpawnedProcessId(line, out var processId))
+            if (!TryGetSpawnedProcessId(line, out var processId))
             {
-                spawnedProcessId = processId;
-                cancellationSource.Cancel();
+                return;
             }
+
+            spawnedProcessId = processId;
+            cancellationSource.Cancel();
         }
 
         // The child and the process that it starts both sleep forever.
@@ -280,11 +282,13 @@ internal sealed class ProcessRunnerCancellationTests
         var spawnedProcessId = 0;
         void CancelAfterChildHasExited(string line)
         {
-            if (TryGetSpawnedProcessId(line, out var processId))
+            if (!TryGetSpawnedProcessId(line, out var processId))
             {
-                spawnedProcessId = processId;
-                cancellationSource.CancelAfter(TimeForChildToExit);
+                return;
             }
+
+            spawnedProcessId = processId;
+            cancellationSource.CancelAfter(TimeForChildToExit);
         }
 
         // The process that the child starts inherits both pipes of the child, and sleeps forever.
@@ -316,12 +320,14 @@ internal sealed class ProcessRunnerCancellationTests
         var spawnedProcessId = 0;
         void ThrowAfterChildHasExited(string line)
         {
-            if (TryGetSpawnedProcessId(line, out var processId))
+            if (!TryGetSpawnedProcessId(line, out var processId))
             {
-                spawnedProcessId = processId;
-                Thread.Sleep(TimeForChildToExit);
-                throw failure;
+                return;
             }
+
+            spawnedProcessId = processId;
+            Thread.Sleep(TimeForChildToExit);
+            throw failure;
         }
 
         // The process that the child starts inherits both pipes of the child, and sleeps forever.
@@ -347,10 +353,10 @@ internal sealed class ProcessRunnerCancellationTests
     // Reads the line that the "spawn" instruction of the child writes: "pid:" and the id of the process it started.
     private static bool TryGetSpawnedProcessId(string line, out int processId)
     {
-        const string Prefix = "pid:";
+        const string prefix = "pid:";
         processId = 0;
-        return line.StartsWith(Prefix, StringComparison.Ordinal)
-            && int.TryParse(line.AsSpan(Prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out processId);
+        return line.StartsWith(prefix, StringComparison.Ordinal)
+            && int.TryParse(line.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out processId);
     }
 
     // Returns false when the process is still running after the wait.

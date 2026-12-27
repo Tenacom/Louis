@@ -104,5 +104,6 @@ public readonly struct LineClipping : IEquatable<LineClipping>
             .Equals((other.Head, other.Tail, other.HeadLineCount, other.TailLineCount, other.OmittedLineCount));
 
     /// <inheritdoc/>
-    public override int GetHashCode() => (Head, Tail, HeadLineCount, TailLineCount, OmittedLineCount).GetHashCode();
+    public override int GetHashCode()
+        => HashCode.Combine(Head, Tail, HeadLineCount, TailLineCount, OmittedLineCount);
 }

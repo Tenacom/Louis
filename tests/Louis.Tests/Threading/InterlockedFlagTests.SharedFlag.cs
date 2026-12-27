@@ -3,7 +3,7 @@
 
 using Louis.Threading;
 
-partial class InterlockedFlagTests
+internal partial class InterlockedFlagTests
 {
     // A class, so that the parallel calls of a test reach one flag instead of copies of it.
     private sealed class SharedFlag

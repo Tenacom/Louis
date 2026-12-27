@@ -39,9 +39,11 @@ partial class CharReadOnlySpanExtensions
     // so a backward scan finds the same lines as a forward scan.
     private static int FindStartOfLastLine(ReadOnlySpan<char> text)
     {
-        var terminatorLength = text is [.., '\r', '\n'] ? 2
-            : text is [.., '\r' or '\n'] ? 1
-            : 0;
+        var terminatorLength = text switch {
+            [.., '\r', '\n'] => 2,
+            [.., '\r' or '\n'] => 1,
+            _ => 0,
+        };
 
         return text[..^terminatorLength].LastIndexOfAny('\r', '\n') + 1;
     }

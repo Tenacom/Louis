@@ -8,6 +8,4 @@ namespace Louis.Text;
 /// <summary>
 /// Provides extension methods for <see cref="StringBuilder"/>.
 /// </summary>
-public static partial class StringBuilderExtensions
-{
-}
+public static partial class StringBuilderExtensions;

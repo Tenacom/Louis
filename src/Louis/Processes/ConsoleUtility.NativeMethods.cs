@@ -6,6 +6,9 @@ using System.Runtime.Versioning;
 
 namespace Louis.Processes;
 
+// For a signature that needs no marshalling, such as the ones below, LibraryImport generates this same DllImport.
+#pragma warning disable SYSLIB1054 // Use LibraryImportAttribute instead of DllImportAttribute
+
 partial class ConsoleUtility
 {
     private static class NativeMethods

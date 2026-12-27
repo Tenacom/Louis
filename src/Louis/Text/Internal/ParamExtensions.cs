@@ -19,6 +19,7 @@ internal static class ParamExtensions
     extension(Param<StringLiteralKind> @this)
     {
         // Throws an ArgumentException if the value of a parameter is not a constant of StringLiteralKind.
+        // ReSharper disable once UnusedMethodReturnValue.Global // a chain check returns its receiver, so that another check can follow
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Param<StringLiteralKind> Defined()
         {

@@ -29,7 +29,7 @@ internal static class StringLiteralRows
 
         // DEL and a C0 control character
         ("\x7F", "\\u007F", "\x7F"),
-        ("\x1B", "\\u001B", "\x1B"),
+        ("\e", "\\u001B", "\e"),
 
         // A control character followed by a hex digit, which a \x escape would take as its own
         ("\x0001" + "a", "\\u0001a", "\x0001" + "a"),

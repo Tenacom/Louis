@@ -39,8 +39,11 @@ public abstract class AsyncService : IAsyncDisposable, IDisposable
     private readonly CancellationTokenSource _doneTokenSource = new();
     private readonly TaskCompletionSource<AsyncServiceSetupResult> _startedCompletionSource = new();
     private readonly TaskCompletionSource<bool> _stoppedCompletionSource = new();
+#if NET9_0_OR_GREATER
+    private readonly Lock _stateSyncRoot = new();
+#else
     private readonly object _stateSyncRoot = new();
-
+#endif
     private InterlockedFlag _disposed;
     private AsyncServiceState _state = AsyncServiceState.Created;
     private bool _stoppedBeforeStart;
@@ -435,10 +438,8 @@ public abstract class AsyncService : IAsyncDisposable, IDisposable
             {
                 throw new AggregateException(exception1, exception2);
             }
-            else
-            {
-                ExceptionDispatchInfo.Capture(exception1).Throw();
-            }
+
+            ExceptionDispatchInfo.Capture(exception1).Throw();
         }
         else if (exception2 is not null)
         {
