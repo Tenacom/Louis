@@ -491,6 +491,20 @@ Louis.Text.LineClipping.LineClipping() -> void
 Louis.Text.LineClipping.OmittedLineCount.get -> int
 Louis.Text.LineClipping.Tail.get -> System.Range
 Louis.Text.LineClipping.TailLineCount.get -> int
+Louis.Text.NullValueInterpolatedStringHandler<T>
+Louis.Text.NullValueInterpolatedStringHandler<T>.AppendFormatted(object? value, int alignment = 0, string? format = null) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.AppendFormatted(string? value) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.AppendFormatted(string? value, int alignment = 0, string? format = null) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.AppendFormatted(System.ReadOnlySpan<char> value) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.AppendFormatted(System.ReadOnlySpan<char> value, int alignment = 0, string? format = null) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.AppendFormatted<TValue>(TValue value) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.AppendFormatted<TValue>(TValue value, int alignment) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.AppendFormatted<TValue>(TValue value, int alignment, string? format) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.AppendFormatted<TValue>(TValue value, string? format) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.AppendLiteral(string! value) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.NullValueInterpolatedStringHandler() -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.NullValueInterpolatedStringHandler(int literalLength, int formattedCount, T? value, out bool shouldAppend) -> void
+Louis.Text.NullValueInterpolatedStringHandler<T>.ToStringAndClear() -> string!
 Louis.Text.StringBuilderExtensions.extension(System.Text.StringBuilder!)
 Louis.Text.StringBuilderExtensions.extension(System.Text.StringBuilder!).AppendClippedLiteral(Louis.Text.StringLiteralKind literalKind, string? str, int headLength, int tailLength) -> System.Text.StringBuilder!
 Louis.Text.StringBuilderExtensions.extension(System.Text.StringBuilder!).AppendClippedLiteral(Louis.Text.StringLiteralKind literalKind, string? str, int headLength, int tailLength, bool useUnicodeEllipsis) -> System.Text.StringBuilder!

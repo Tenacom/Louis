@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Deadline.CreateCancellationTokenSource` creates a `CancellationTokenSource` that is canceled when the deadline expires.
 - `Louis.StringExtensions`, in package `Louis`, has `IsNullOrEmpty` and `IsNullOrWhiteSpace` extension methods, which return the same result as the `string` methods of the same names.
   After a method returns `false`, the compiler treats the string as not null, whatever the target framework of the project.
+- Struct `Louis.Text.NullValueInterpolatedStringHandler<T>`, in the `net10.0` and `net11.0` builds of `Louis` alone, formats an interpolated string only if a given value is null.
+  Use it as the type of the parameter through which a method takes the interpolated string.
 
 ### Changes to existing features
 
