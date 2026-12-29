@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using System.Linq.Expressions;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using Louis.Diagnostics;
 
@@ -30,8 +31,6 @@ internal sealed partial class SelfCheckTests
     [Test]
     public async Task Fail_ThrowsInternalErrorExceptionWithMessage()
     {
-        // No optimization, so that .NET Framework does not tail-call SelfCheck.Fail and drop the frame the message names.
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => SelfCheck.Fail("Something failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<InternalErrorException>(Act);
@@ -43,8 +42,6 @@ internal sealed partial class SelfCheckTests
     [Test]
     public async Task FailCritically_ThrowsCriticalInternalErrorExceptionWithMessage()
     {
-        // No optimization, so that .NET Framework does not tail-call SelfCheck.FailCritically and drop the frame the message names.
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => SelfCheck.FailCritically("Something failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<CriticalInternalErrorException>(Act);
@@ -56,8 +53,6 @@ internal sealed partial class SelfCheckTests
     [Test]
     public async Task FailOfT_ThrowsInternalErrorExceptionWithMessage()
     {
-        // No optimization, so that .NET Framework does not tail-call SelfCheck.Fail<T> and drop the frame the message names.
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => SelfCheck.Fail<int>("Something failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<InternalErrorException>(Act);
@@ -69,8 +64,6 @@ internal sealed partial class SelfCheckTests
     [Test]
     public async Task FailCriticallyOfT_ThrowsCriticalInternalErrorExceptionWithMessage()
     {
-        // No optimization, so that .NET Framework does not tail-call SelfCheck.FailCritically<T> and drop the frame the message names.
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => SelfCheck.FailCritically<int>("Something failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<CriticalInternalErrorException>(Act);
@@ -118,13 +111,14 @@ internal sealed partial class SelfCheckTests
         await Assert.That(exception.Message).IsEqualTo($"[{await GetAssemblyName()}: Foo.cs(42)] Something failed.");
     }
 
-#if !NETFRAMEWORK
     [Test]
     public async Task Fail_AsLastCallOfOptimizedCaller_NamesAssemblyOfCaller()
     {
         // TUnit calls the local function, so a message that skips the frame of the function names an assembly of TUnit.
         // The function has AggressiveOptimization because .NET otherwise compiles it without tail calls at first.
+#if !NETFRAMEWORK
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+#endif
         static void Act() => SelfCheck.Fail("Something failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<InternalErrorException>(Act);
@@ -137,14 +131,27 @@ internal sealed partial class SelfCheckTests
     {
         // TUnit calls the local function, so a message that skips the frame of the function names an assembly of TUnit.
         // The function has AggressiveOptimization because .NET otherwise compiles it without tail calls at first.
+#if !NETFRAMEWORK
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+#endif
         static void Act() => SelfCheck.FailCritically("Something failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<CriticalInternalErrorException>(Act);
 
         await Assert.That(exception.Message).IsEqualTo($"[{await GetAssemblyName()}: Foo.cs(42)] Something failed.");
     }
-#endif
+
+    // The runtime makes no tail call to a method with the flag RequireSecObject, and does not inline the caller of the method.
+    // The frame of the caller, which the message names, then stays on the stack.
+    [Test]
+    public async Task EveryPublicMethod_HasRequireSecObject()
+    {
+        var methods = typeof(SelfCheck)
+            .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+            .Where(static x => !x.Attributes.HasFlag(MethodAttributes.RequireSecObject));
+
+        await Assert.That(methods).IsEmpty();
+    }
 
     [Test]
     public async Task Failure_WithEmptyFilePath_OmitsFileAndLine()
