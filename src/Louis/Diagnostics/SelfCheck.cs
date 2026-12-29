@@ -4,6 +4,9 @@
 using System;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+#if NET9_0_OR_GREATER
+using System.Reflection;
+#endif
 using System.Runtime.CompilerServices;
 using System.Text;
 using Louis.Fluency;
@@ -14,12 +17,26 @@ namespace Louis.Diagnostics;
 /// Provides methods to perform self-checks in library or application code.
 /// </summary>
 /// <remarks>
-/// <para>The message of every exception created by this class names the assembly of the calling method,
-/// as the call stack reports it. When the JIT compiler removes the frame of the calling method,
-/// by inlining it into its own caller or by a tail call, the message names the assembly of the next frame instead.</para>
+/// <para>The message of every exception created by this class names the assembly of the calling method.</para>
+/// <para>When the JIT compiler inlines the calling method into its own caller,
+/// the message names the assembly of that caller instead.</para>
+/// <para>On .NET Framework, the last statement of the calling method may be a call to a method of this class that throws.
+/// The message can then name the assembly of the caller of the calling method instead.</para>
+/// <para>When an application is published with native AOT, and the MSBuild property <c>StackTraceSupport</c> is <c>false</c>,
+/// the message has <c>&lt;unknown&gt;</c> in place of the name of the assembly.</para>
 /// </remarks>
+// When a call to a method of this class is the last statement of its caller, the JIT compiler can turn the call into a tail call.
+// A tail call removes the frame of the caller, which holds the assembly to name. Two rules prevent it, except on .NET Framework:
+//   - A method that only throws has no NoInlining. The JIT compiler makes no tail call to a method that never returns,
+//     but it does not find out that a method never returns when the method has NoInlining.
+//   - Every other method has AggressiveInlining, so that its caller contains no call to it.
+// The coverage collector changes the code of the methods it measures, and the JIT compiler then makes tail calls in spite of the two rules.
+// ExcludeFromCodeCoverage keeps the methods named by the rules as they are. It has no Justification, which older frameworks lack.
+[StackTraceHidden]
 public static class SelfCheck
 {
+    private const string UnknownAssemblyName = "<unknown>";
+
     /// <summary>
     /// Creates and returns an exception telling that an internal self-check has failed.
     /// </summary>
@@ -38,7 +55,8 @@ public static class SelfCheck
     /// and line number of the failed check.</para>
     /// </remarks>
     /// <seealso cref="CriticalFailure"/>
-    [MethodImpl(MethodImplOptions.NoInlining)] // Ensure we get the correct stack frame in BuildMessage (see below)
+    [ExcludeFromCodeCoverage]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static InternalErrorException Failure(
         string message,
         [CallerFilePath] string filePath = "",
@@ -68,7 +86,8 @@ public static class SelfCheck
     /// be caught and will cause the application to terminate immediately.</para>
     /// </remarks>
     /// <seealso cref="Failure"/>
-    [MethodImpl(MethodImplOptions.NoInlining)] // Ensure we get the correct stack frame in BuildMessage (see below)
+    [ExcludeFromCodeCoverage]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static CriticalInternalErrorException CriticalFailure(
         string message,
         [CallerFilePath] string filePath = "",
@@ -89,7 +108,7 @@ public static class SelfCheck
     /// <paramref name="message"/>, preceded by an indication of the assembly, source file,
     /// and line number of the failed check.</para>
     /// </remarks>
-    [MethodImpl(MethodImplOptions.NoInlining)] // Ensure we get the correct stack frame in BuildMessage (see below)
+    [ExcludeFromCodeCoverage]
     [DoesNotReturn]
     public static void Fail(
         string message,
@@ -114,7 +133,7 @@ public static class SelfCheck
     /// method; therefore, assuming critical exception checks are implemented correctly, it will not
     /// be caught and will cause the application to terminate immediately.</para>
     /// </remarks>
-    [MethodImpl(MethodImplOptions.NoInlining)] // Ensure we get the correct stack frame in BuildMessage (see below)
+    [ExcludeFromCodeCoverage]
     [DoesNotReturn]
     public static void FailCritically(
         string message,
@@ -138,7 +157,7 @@ public static class SelfCheck
     /// <paramref name="message"/>, preceded by an indication of the assembly, source file,
     /// and line number of the failed check.</para>
     /// </remarks>
-    [MethodImpl(MethodImplOptions.NoInlining)] // Ensure we get the correct stack frame in BuildMessage (see below)
+    [ExcludeFromCodeCoverage]
     [DoesNotReturn]
     public static T Fail<T>(
         string message,
@@ -165,7 +184,7 @@ public static class SelfCheck
     /// method; therefore, assuming critical exception checks are implemented correctly, it will not
     /// be caught and will cause the application to terminate immediately.</para>
     /// </remarks>
-    [MethodImpl(MethodImplOptions.NoInlining)] // Ensure we get the correct stack frame in BuildMessage (see below)
+    [ExcludeFromCodeCoverage]
     [DoesNotReturn]
     public static T FailCritically<T>(
         string message,
@@ -173,13 +192,6 @@ public static class SelfCheck
         [CallerLineNumber] int lineNumber = 0)
         => throw new CriticalInternalErrorException(BuildMessage(message, filePath, lineNumber));
 
-    // This method MUST be called directly from a public method of this class
-    // in order to get the correct stack frame of the caller.
-    [MethodImpl(MethodImplOptions.NoInlining)] // Keep this method a frame of its own, so that frame 2 is the caller of the public method
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL2026",
-        Justification = "Only the assembly name of the method is read. Trimming keeps it, and a null method yields <unknown>.")]
     private static string BuildMessage(string message, string filePath, int lineNumber)
     {
         // No point in throwing an exception if message is null.
@@ -187,8 +199,7 @@ public static class SelfCheck
         // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
         message ??= "<no message>";
 
-        // Skip this method and the calling method when getting the stack frame.
-        var assemblyName = new StackFrame(2).GetMethod()?.Module.Assembly.GetName().Name ?? "<unknown>";
+        var assemblyName = GetCallingAssemblyName();
 
         // Ignore the line number if there is no source file to refer to.
         var haveFilePath = !string.IsNullOrEmpty(filePath);
@@ -217,5 +228,39 @@ public static class SelfCheck
             .Append("] ")
             .Append(message)
             .ToString();
+    }
+
+    // The JIT compiler inlines some methods of this class, so the number of frames above the caller is not fixed.
+    private static string GetCallingAssemblyName()
+    {
+        foreach (var frame in new StackTrace(fNeedFileInfo: false).GetFrames())
+        {
+#if NET9_0_OR_GREATER
+            // StackFrame.GetMethod returns null in a native AOT application.
+            var method = DiagnosticMethodInfo.Create(frame);
+            if (method is null)
+            {
+                break;
+            }
+
+            if (method.DeclaringTypeName != typeof(SelfCheck).FullName)
+            {
+                return new AssemblyName(method.DeclaringAssemblyName).Name ?? UnknownAssemblyName;
+            }
+#else
+            var method = frame.GetMethod();
+            if (method is null)
+            {
+                break;
+            }
+
+            if (method.DeclaringType != typeof(SelfCheck))
+            {
+                return method.Module.Assembly.GetName().Name ?? UnknownAssemblyName;
+            }
+#endif
+        }
+
+        return UnknownAssemblyName;
     }
 }
