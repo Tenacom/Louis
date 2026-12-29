@@ -3,7 +3,9 @@
 
 using System.Globalization;
 using System.Linq.Expressions;
+#if !NETFRAMEWORK
 using System.Runtime.CompilerServices;
+#endif
 using Louis.Diagnostics;
 
 // ReSharper disable ExplicitCallerInfoArgument // the tests pass the file path and the line number on purpose, to pin the message format
