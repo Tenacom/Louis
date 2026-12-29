@@ -29,7 +29,7 @@ internal sealed class SelfCheckTests
     [Test]
     public async Task Fail_ThrowsInternalErrorExceptionWithMessage()
     {
-        // No optimization, so that the JIT does not tail-call SelfCheck.Fail and drop the frame the message names.
+        // No optimization, so that .NET Framework does not tail-call SelfCheck.Fail and drop the frame the message names.
         [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => SelfCheck.Fail("Something failed.", "Foo.cs", 42);
 
@@ -42,7 +42,7 @@ internal sealed class SelfCheckTests
     [Test]
     public async Task FailCritically_ThrowsCriticalInternalErrorExceptionWithMessage()
     {
-        // No optimization, so that the JIT does not tail-call SelfCheck.FailCritically and drop the frame the message names.
+        // No optimization, so that .NET Framework does not tail-call SelfCheck.FailCritically and drop the frame the message names.
         [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => SelfCheck.FailCritically("Something failed.", "Foo.cs", 42);
 
@@ -55,7 +55,7 @@ internal sealed class SelfCheckTests
     [Test]
     public async Task FailOfT_ThrowsInternalErrorExceptionWithMessage()
     {
-        // No optimization, so that the JIT does not tail-call SelfCheck.Fail<T> and drop the frame the message names.
+        // No optimization, so that .NET Framework does not tail-call SelfCheck.Fail<T> and drop the frame the message names.
         [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => SelfCheck.Fail<int>("Something failed.", "Foo.cs", 42);
 
@@ -68,7 +68,7 @@ internal sealed class SelfCheckTests
     [Test]
     public async Task FailCriticallyOfT_ThrowsCriticalInternalErrorExceptionWithMessage()
     {
-        // No optimization, so that the JIT does not tail-call SelfCheck.FailCritically<T> and drop the frame the message names.
+        // No optimization, so that .NET Framework does not tail-call SelfCheck.FailCritically<T> and drop the frame the message names.
         [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => SelfCheck.FailCritically<int>("Something failed.", "Foo.cs", 42);
 
@@ -90,6 +90,64 @@ internal sealed class SelfCheckTests
 
         static int CurrentLine([CallerLineNumber] int lineNumber = 0) => lineNumber;
     }
+
+    [Test]
+    public async Task Failure_AsLastCallOfOptimizedCaller_NamesAssemblyOfCaller()
+    {
+        // Lazy<T> calls the local function, so a message that skips the frame of the function names an assembly of the BCL.
+        // The function has AggressiveOptimization because .NET otherwise compiles it without tail calls at first.
+#if !NETFRAMEWORK
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+#endif
+        static InternalErrorException Act() => SelfCheck.Failure("Something failed.", "Foo.cs", 42);
+
+        var exception = new Lazy<InternalErrorException>(Act).Value;
+
+        await Assert.That(exception.Message).IsEqualTo($"[{await GetAssemblyName()}: Foo.cs(42)] Something failed.");
+    }
+
+    [Test]
+    public async Task CriticalFailure_AsLastCallOfOptimizedCaller_NamesAssemblyOfCaller()
+    {
+        // Lazy<T> calls the local function, so a message that skips the frame of the function names an assembly of the BCL.
+        // The function has AggressiveOptimization because .NET otherwise compiles it without tail calls at first.
+#if !NETFRAMEWORK
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+#endif
+        static CriticalInternalErrorException Act() => SelfCheck.CriticalFailure("Something failed.", "Foo.cs", 42);
+
+        var exception = new Lazy<CriticalInternalErrorException>(Act).Value;
+
+        await Assert.That(exception.Message).IsEqualTo($"[{await GetAssemblyName()}: Foo.cs(42)] Something failed.");
+    }
+
+#if !NETFRAMEWORK
+    [Test]
+    public async Task Fail_AsLastCallOfOptimizedCaller_NamesAssemblyOfCaller()
+    {
+        // TUnit calls the local function, so a message that skips the frame of the function names an assembly of TUnit.
+        // The function has AggressiveOptimization because .NET otherwise compiles it without tail calls at first.
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        static void Act() => SelfCheck.Fail("Something failed.", "Foo.cs", 42);
+
+        var exception = Assert.Throws<InternalErrorException>(Act);
+
+        await Assert.That(exception.Message).IsEqualTo($"[{await GetAssemblyName()}: Foo.cs(42)] Something failed.");
+    }
+
+    [Test]
+    public async Task FailCritically_AsLastCallOfOptimizedCaller_NamesAssemblyOfCaller()
+    {
+        // TUnit calls the local function, so a message that skips the frame of the function names an assembly of TUnit.
+        // The function has AggressiveOptimization because .NET otherwise compiles it without tail calls at first.
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        static void Act() => SelfCheck.FailCritically("Something failed.", "Foo.cs", 42);
+
+        var exception = Assert.Throws<CriticalInternalErrorException>(Act);
+
+        await Assert.That(exception.Message).IsEqualTo($"[{await GetAssemblyName()}: Foo.cs(42)] Something failed.");
+    }
+#endif
 
     [Test]
     public async Task Failure_WithEmptyFilePath_OmitsFileAndLine()
