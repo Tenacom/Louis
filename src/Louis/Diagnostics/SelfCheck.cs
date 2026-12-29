@@ -4,6 +4,7 @@
 using System;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 #if NET9_0_OR_GREATER
 using System.Reflection;
 #endif
@@ -491,34 +492,23 @@ public static class SelfCheck
         }
 #endif
 
-        foreach (var frame in frames)
+        return frames.Select(GetAssemblyName).FirstOrDefault(static x => x is not null) ?? UnknownAssemblyName;
+
+        // Returns null for a frame of SelfCheck, so that the search goes on with the next frame.
+        static string? GetAssemblyName(StackFrame frame)
         {
 #if NET9_0_OR_GREATER
             // StackFrame.GetMethod returns null in a native AOT application.
             var method = DiagnosticMethodInfo.Create(frame);
-            if (method is null)
-            {
-                break;
-            }
-
-            if (method.DeclaringTypeName != typeof(SelfCheck).FullName)
-            {
-                return new AssemblyName(method.DeclaringAssemblyName).Name ?? UnknownAssemblyName;
-            }
+            return method is null ? UnknownAssemblyName
+                : method.DeclaringTypeName == typeof(SelfCheck).FullName ? null
+                : new AssemblyName(method.DeclaringAssemblyName).Name ?? UnknownAssemblyName;
 #else
             var method = frame.GetMethod();
-            if (method is null)
-            {
-                break;
-            }
-
-            if (method.DeclaringType != typeof(SelfCheck))
-            {
-                return method.Module.Assembly.GetName().Name ?? UnknownAssemblyName;
-            }
+            return method is null ? UnknownAssemblyName
+                : method.DeclaringType == typeof(SelfCheck) ? null
+                : method.Module.Assembly.GetName().Name ?? UnknownAssemblyName;
 #endif
         }
-
-        return UnknownAssemblyName;
     }
 }
