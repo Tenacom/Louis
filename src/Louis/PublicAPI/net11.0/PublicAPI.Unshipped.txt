@@ -1015,6 +1015,11 @@ static Louis.Diagnostics.ReadOnlySpanParamExtensions.NotEmpty<T>(this Louis.Diag
 static Louis.Diagnostics.ReadOnlySpanParamExtensions.NotWhiteSpace(this Louis.Diagnostics.ReadOnlySpanParam<char> this, string? message = null) -> Louis.Diagnostics.ReadOnlySpanParam<char>
 static Louis.Diagnostics.ReadOnlySpanParamExtensions.WhiteSpace(this Louis.Diagnostics.ReadOnlySpanParam<char> this, string? message = null) -> Louis.Diagnostics.ReadOnlySpanParam<char>
 static Louis.Diagnostics.RefParamExtensions.Checked<T>(this Louis.Diagnostics.RefParam<T> this, System.Func<T, bool>! predicate, string? message = null) -> Louis.Diagnostics.RefParam<T>
+static Louis.Diagnostics.SelfCheck.Ensure(bool condition, ref Louis.Text.FalseConditionInterpolatedStringHandler message, string! filePath = "", int lineNumber = 0) -> void
+static Louis.Diagnostics.SelfCheck.Ensure(bool condition, string! message, string! filePath = "", int lineNumber = 0) -> void
+static Louis.Diagnostics.SelfCheck.EnsureNotNull<T>(T? value, ref Louis.Text.NullValueInterpolatedStringHandler<T> message, string! filePath = "", int lineNumber = 0) -> T
+static Louis.Diagnostics.SelfCheck.EnsureNotNull<T>(T? value, ref Louis.Text.NullValueInterpolatedStringHandler<T?> message, string! filePath = "", int lineNumber = 0) -> T
+static Louis.Diagnostics.SelfCheck.EnsureNotNull<T>(T? value, string! message, string! filePath = "", int lineNumber = 0) -> T
 static Louis.Diagnostics.SpanParamExtensions.Checked<T>(this Louis.Diagnostics.SpanParam<T> this, Louis.ReadOnlySpanPredicate<T>! predicate, string? message = null) -> Louis.Diagnostics.SpanParam<T>
 static Louis.Diagnostics.SpanParamExtensions.Empty<T>(this Louis.Diagnostics.SpanParam<T> this, string? message = null) -> Louis.Diagnostics.SpanParam<T>
 static Louis.Diagnostics.SpanParamExtensions.HasSizeEqualTo<T>(this Louis.Diagnostics.SpanParam<T> this, int size, string? message = null) -> Louis.Diagnostics.SpanParam<T>
