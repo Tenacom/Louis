@@ -9,9 +9,22 @@ using System.Reflection;
 #endif
 using System.Runtime.CompilerServices;
 using System.Text;
+using JetBrains.Annotations;
+using Louis.Diagnostics.Internal;
 using Louis.Fluency;
+#if NET6_0_OR_GREATER
+using Louis.Text;
+#endif
 
 namespace Louis.Diagnostics;
+
+// The optional parameters of each method are the file path and the line number that the compiler supplies.
+// The overloads of a method differ by the type of a required parameter, so a call that omits the optional ones is not ambiguous.
+#pragma warning disable RS0026 // Do not add multiple public overloads with optional parameters
+
+// A handler is a mutable struct, and ToStringAndClear resets it. A method takes the handler by reference,
+// as Debug.Assert and StringBuilder.Append do, so that ToStringAndClear resets the handler the compiler built, not a copy.
+#pragma warning disable CA1045 // Do not pass types by reference
 
 /// <summary>
 /// Provides methods to perform self-checks in library or application code.
@@ -20,7 +33,7 @@ namespace Louis.Diagnostics;
 /// <para>The message of every exception created by this class names the assembly of the calling method.</para>
 /// <para>When the JIT compiler inlines the calling method into its own caller,
 /// the message names the assembly of that caller instead.</para>
-/// <para>On .NET Framework, the last statement of the calling method may be a call to a method of this class that throws.
+/// <para>On .NET Framework, the last statement of the calling method may be a call to <c>Fail</c> or <c>FailCritically</c>.
 /// The message can then name the assembly of the caller of the calling method instead.</para>
 /// <para>When an application is published with native AOT, and the MSBuild property <c>StackTraceSupport</c> is <c>false</c>,
 /// the message has <c>&lt;unknown&gt;</c> in place of the name of the assembly.</para>
@@ -32,6 +45,7 @@ namespace Louis.Diagnostics;
 //   - Every other method has AggressiveInlining, so that its caller contains no call to it.
 // The coverage collector changes the code of the methods it measures, and the JIT compiler then makes tail calls in spite of the two rules.
 // ExcludeFromCodeCoverage keeps the methods named by the rules as they are. It has no Justification, which older frameworks lack.
+// Ensure and EnsureNotNull do not have the attribute, because each holds a branch to measure.
 [StackTraceHidden]
 public static class SelfCheck
 {
@@ -191,6 +205,242 @@ public static class SelfCheck
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0)
         => throw new CriticalInternalErrorException(BuildMessage(message, filePath, lineNumber));
+
+    /// <summary>
+    /// Throws an <see cref="InternalErrorException"/> if a condition is <see langword="false"/>.
+    /// </summary>
+    /// <param name="condition">
+    /// <para>The condition to check.</para>
+    /// <para>The compiler takes the condition as <see langword="true"/> after the call.
+    /// When the condition is <c>text is not null</c>, the code that follows can use <c>text</c> without a nullable warning.</para>
+    /// </param>
+    /// <param name="message">
+    /// <para>The message of the exception.
+    /// The assembly, the source file, and the line of the call precede this message in the exception.</para>
+    /// <para>In the <c>netstandard</c> and .NET Framework builds of Louis, an interpolated string is formatted on every call,
+    /// even if <paramref name="condition"/> is <see langword="true"/>.</para>
+    /// </param>
+    /// <param name="filePath">The path of the source file that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <param name="lineNumber">The number of the line that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <exception cref="InternalErrorException"><paramref name="condition"/> is <see langword="false"/>.</exception>
+    /// <remarks>
+    /// <para>The check runs in every build configuration, including Release.</para>
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Ensure(
+        [DoesNotReturnIf(false)] bool condition,
+        string message,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0)
+    {
+        if (!condition)
+        {
+            ThrowFailure(message, filePath, lineNumber);
+        }
+    }
+
+#if NET6_0_OR_GREATER
+    /// <summary>
+    /// Throws an <see cref="InternalErrorException"/> if a condition is <see langword="false"/>,
+    /// with an interpolated string as the message of the exception.
+    /// </summary>
+    /// <param name="condition">
+    /// <para>The condition to check.</para>
+    /// <para>The compiler takes the condition as <see langword="true"/> after the call.
+    /// When the condition is <c>text is not null</c>, the code that follows can use <c>text</c> without a nullable warning.</para>
+    /// </param>
+    /// <param name="message">
+    /// <para>The interpolated string to use as the message of the exception.
+    /// The assembly, the source file, and the line of the call precede this message in the exception.</para>
+    /// <para>The expressions inside the interpolated string are evaluated only
+    /// if <paramref name="condition"/> is <see langword="false"/>.</para>
+    /// </param>
+    /// <param name="filePath">The path of the source file that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <param name="lineNumber">The number of the line that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <exception cref="InternalErrorException"><paramref name="condition"/> is <see langword="false"/>.</exception>
+    /// <remarks>
+    /// <para>The check runs in every build configuration, including Release.</para>
+    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+    /// because their BCL has no <see cref="StringBuilder.AppendInterpolatedStringHandler"/>.</para>
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Ensure(
+        [DoesNotReturnIf(false)] bool condition,
+        [InterpolatedStringHandlerArgument(nameof(condition))] ref FalseConditionInterpolatedStringHandler message,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0)
+    {
+        if (!condition)
+        {
+            ThrowFailure(message.ToStringAndClear(), filePath, lineNumber);
+        }
+    }
+#endif
+
+    /// <summary>
+    /// Throws an <see cref="InternalErrorException"/> if a value is <see langword="null"/>,
+    /// and returns the value otherwise.
+    /// </summary>
+    /// <typeparam name="T">The type of <paramref name="value"/>.</typeparam>
+    /// <param name="value">
+    /// <para>The value to check.</para>
+    /// <para>The compiler takes the argument as not <see langword="null"/> after the call.</para>
+    /// </param>
+    /// <param name="message">
+    /// <para>The message of the exception.
+    /// The assembly, the source file, and the line of the call precede this message in the exception.</para>
+    /// <para>In the <c>netstandard</c> and .NET Framework builds of Louis, an interpolated string is formatted on every call,
+    /// even if <paramref name="value"/> is not <see langword="null"/>.</para>
+    /// </param>
+    /// <param name="filePath">The path of the source file that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <param name="lineNumber">The number of the line that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <returns>The value of <paramref name="value"/>, which is not <see langword="null"/>.</returns>
+    /// <exception cref="InternalErrorException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T EnsureNotNull<T>(
+        [ValidatedNotNull, NotNull, NoEnumeration] T? value,
+        string message,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0)
+    {
+        if (value is null)
+        {
+            ThrowFailure(message, filePath, lineNumber);
+        }
+
+        return value;
+    }
+
+    /// <summary>
+    /// Throws an <see cref="InternalErrorException"/> if a value of a nullable value type is <see langword="null"/>,
+    /// and returns the underlying value otherwise.
+    /// </summary>
+    /// <typeparam name="T">The underlying value type of <paramref name="value"/>.</typeparam>
+    /// <param name="value">
+    /// <para>The value to check.</para>
+    /// <para>The compiler takes the argument as not <see langword="null"/> after the call.</para>
+    /// </param>
+    /// <param name="message">
+    /// <para>The message of the exception.
+    /// The assembly, the source file, and the line of the call precede this message in the exception.</para>
+    /// <para>In the <c>netstandard</c> and .NET Framework builds of Louis, an interpolated string is formatted on every call,
+    /// even if <paramref name="value"/> is not <see langword="null"/>.</para>
+    /// </param>
+    /// <param name="filePath">The path of the source file that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <param name="lineNumber">The number of the line that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <returns>The underlying value of <paramref name="value"/>.</returns>
+    /// <exception cref="InternalErrorException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T EnsureNotNull<T>(
+        [ValidatedNotNull, NotNull] T? value,
+        string message,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0)
+        where T : struct
+    {
+        if (!value.HasValue)
+        {
+            ThrowFailure(message, filePath, lineNumber);
+        }
+
+        return value.GetValueOrDefault();
+    }
+
+#if NET6_0_OR_GREATER
+    /// <summary>
+    /// Throws an <see cref="InternalErrorException"/> if a value is <see langword="null"/>,
+    /// with an interpolated string as the message of the exception. Otherwise, returns the value.
+    /// </summary>
+    /// <typeparam name="T">The type of <paramref name="value"/>.</typeparam>
+    /// <param name="value">
+    /// <para>The value to check.</para>
+    /// <para>The compiler takes the argument as not <see langword="null"/> after the call.</para>
+    /// </param>
+    /// <param name="message">
+    /// <para>The interpolated string to use as the message of the exception.
+    /// The assembly, the source file, and the line of the call precede this message in the exception.</para>
+    /// <para>The expressions inside the interpolated string are evaluated only
+    /// if <paramref name="value"/> is <see langword="null"/>.</para>
+    /// </param>
+    /// <param name="filePath">The path of the source file that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <param name="lineNumber">The number of the line that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <returns>The value of <paramref name="value"/>, which is not <see langword="null"/>.</returns>
+    /// <exception cref="InternalErrorException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    /// <remarks>
+    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+    /// because their BCL has no <see cref="StringBuilder.AppendInterpolatedStringHandler"/>.</para>
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T EnsureNotNull<T>(
+        [ValidatedNotNull, NotNull, NoEnumeration] T? value,
+        [InterpolatedStringHandlerArgument(nameof(value))] ref NullValueInterpolatedStringHandler<T> message,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0)
+    {
+        if (value is null)
+        {
+            ThrowFailure(message.ToStringAndClear(), filePath, lineNumber);
+        }
+
+        return value;
+    }
+
+    /// <summary>
+    /// Throws an <see cref="InternalErrorException"/> if a value of a nullable value type is <see langword="null"/>,
+    /// with an interpolated string as the message of the exception. Otherwise, returns the underlying value.
+    /// </summary>
+    /// <typeparam name="T">The underlying value type of <paramref name="value"/>.</typeparam>
+    /// <param name="value">
+    /// <para>The value to check.</para>
+    /// <para>The compiler takes the argument as not <see langword="null"/> after the call.</para>
+    /// </param>
+    /// <param name="message">
+    /// <para>The interpolated string to use as the message of the exception.
+    /// The assembly, the source file, and the line of the call precede this message in the exception.</para>
+    /// <para>The expressions inside the interpolated string are evaluated only
+    /// if <paramref name="value"/> is <see langword="null"/>.</para>
+    /// </param>
+    /// <param name="filePath">The path of the source file that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <param name="lineNumber">The number of the line that contains the call.
+    /// The compiler supplies this argument. Do not pass it explicitly.</param>
+    /// <returns>The underlying value of <paramref name="value"/>.</returns>
+    /// <exception cref="InternalErrorException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    /// <remarks>
+    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+    /// because their BCL has no <see cref="StringBuilder.AppendInterpolatedStringHandler"/>.</para>
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T EnsureNotNull<T>(
+        [ValidatedNotNull, NotNull] T? value,
+        [InterpolatedStringHandlerArgument(nameof(value))] ref NullValueInterpolatedStringHandler<T?> message,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0)
+        where T : struct
+    {
+        if (!value.HasValue)
+        {
+            ThrowFailure(message.ToStringAndClear(), filePath, lineNumber);
+        }
+
+        return value.GetValueOrDefault();
+    }
+#endif
+
+    [ExcludeFromCodeCoverage]
+    [DoesNotReturn]
+    private static void ThrowFailure(string message, string filePath, int lineNumber)
+        => throw new InternalErrorException(BuildMessage(message, filePath, lineNumber));
 
     private static string BuildMessage(string message, string filePath, int lineNumber)
     {

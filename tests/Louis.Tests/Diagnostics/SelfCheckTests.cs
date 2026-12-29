@@ -2,11 +2,12 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Globalization;
+using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using Louis.Diagnostics;
 
 // ReSharper disable ExplicitCallerInfoArgument // the tests pass the file path and the line number on purpose, to pin the message format
-internal sealed class SelfCheckTests
+internal sealed partial class SelfCheckTests
 {
     [Test]
     public async Task Failure_ReturnsInternalErrorExceptionWithMessage()
@@ -85,10 +86,6 @@ internal sealed class SelfCheckTests
         var expected = $"[{await GetAssemblyName()}: {CurrentFile()}({line.ToString(CultureInfo.InvariantCulture)})] Something failed.";
 
         await Assert.That(exception.Message).IsEqualTo(expected);
-
-        static string CurrentFile([CallerFilePath] string filePath = "") => filePath;
-
-        static int CurrentLine([CallerLineNumber] int lineNumber = 0) => lineNumber;
     }
 
     [Test]
@@ -176,6 +173,16 @@ internal sealed class SelfCheckTests
 
     private static async Task<string> GetAssemblyName()
         => await Assert.That(typeof(SelfCheckTests).Assembly.GetName().Name).IsNotNull();
+
+    private static string CurrentFile([CallerFilePath] string filePath = "") => filePath;
+
+    private static int CurrentLine([CallerLineNumber] int lineNumber = 0) => lineNumber;
+
+    // Returns the type of the message parameter of the overload that the compiler chose for a call.
+    private static Type GetMessageType(LambdaExpression call)
+        => call.Body is MethodCallExpression { Method: var method }
+            ? method.GetParameters().Single(static x => x.Name == "message").ParameterType
+            : throw new InvalidOperationException("The expression is not a method call.");
 }
 
 // ReSharper restore ExplicitCallerInfoArgument

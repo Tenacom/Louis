@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   After a method returns `false`, the compiler treats the string as not null, whatever the target framework of the project.
 - Struct `Louis.Text.NullValueInterpolatedStringHandler<T>`, in the `net10.0` and `net11.0` builds of `Louis` alone, formats an interpolated string only if a given value is null.
   Use it as the type of the parameter through which a method takes the interpolated string.
+- `Louis.Diagnostics.SelfCheck.Ensure` checks that a condition is true, and `SelfCheck.EnsureNotNull` checks that a value is not null and returns it.
+  A failed check throws an `InternalErrorException` in every build configuration, unlike `Debug.Assert`, which a Release build removes.
 
 ### Changes to existing features
 
