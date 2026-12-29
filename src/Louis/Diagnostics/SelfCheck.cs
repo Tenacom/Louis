@@ -483,7 +483,15 @@ public static class SelfCheck
     // The JIT compiler inlines some methods of this class, so the number of frames above the caller is not fixed.
     private static string GetCallingAssemblyName()
     {
-        foreach (var frame in new StackTrace(fNeedFileInfo: false).GetFrames())
+        var frames = new StackTrace(fNeedFileInfo: false).GetFrames();
+#if !NETCOREAPP3_0_OR_GREATER
+        if (frames is null)
+        {
+            return UnknownAssemblyName;
+        }
+#endif
+
+        foreach (var frame in frames)
         {
 #if NET9_0_OR_GREATER
             // StackFrame.GetMethod returns null in a native AOT application.
