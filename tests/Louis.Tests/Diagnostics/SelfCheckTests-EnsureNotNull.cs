@@ -7,9 +7,6 @@ using System.Runtime.CompilerServices;
 using Louis.Diagnostics;
 
 // ReSharper disable ExplicitCallerInfoArgument // the tests pass the file path and the line number on purpose, to pin the message format
-
-// The coverage collector changes the code of EnsureNotNull, and the JIT compiler can then turn a call to it into a tail call.
-// A tail call removes the frame of the caller, which the message names. Each caller of a check that fails has NoOptimization to keep it.
 partial class SelfCheckTests
 {
     [Test]
@@ -34,7 +31,6 @@ partial class SelfCheckTests
     [Test]
     public async Task EnsureNotNull_WithNullReference_ThrowsInternalErrorExceptionWithMessage()
     {
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => _ = SelfCheck.EnsureNotNull((string?)null, "Something failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<InternalErrorException>(Act);
@@ -46,7 +42,6 @@ partial class SelfCheckTests
     [Test]
     public async Task EnsureNotNull_WithNullNullableValue_ThrowsInternalErrorExceptionWithMessage()
     {
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => _ = SelfCheck.EnsureNotNull((int?)null, "Something failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<InternalErrorException>(Act);
@@ -58,9 +53,8 @@ partial class SelfCheckTests
     [Test]
     public async Task EnsureNotNull_WithCompilerSuppliedArguments_NamesCallingFileAndLine()
     {
-        var line = CurrentLine() + 3;
+        var line = CurrentLine() + 2;
 
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => _ = SelfCheck.EnsureNotNull((string?)null, "Something failed.");
 
         var expected = $"[{await GetAssemblyName()}: {CurrentFile()}({line.ToString(CultureInfo.InvariantCulture)})] Something failed.";
@@ -71,11 +65,40 @@ partial class SelfCheckTests
     }
 
     [Test]
+    public async Task EnsureNotNull_WithReferenceAsLastCallOfOptimizedCaller_NamesAssemblyOfCaller()
+    {
+        // Lazy<T> calls the local function, so a message that skips the frame of the function names an assembly of the BCL.
+        // The function has AggressiveOptimization because .NET otherwise compiles it without tail calls at first.
+#if !NETFRAMEWORK
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+#endif
+        static string Act() => SelfCheck.EnsureNotNull((string?)null, "Something failed.", "Foo.cs", 42);
+
+        var exception = Assert.Throws<InternalErrorException>(static () => _ = new Lazy<string>(Act).Value);
+
+        await Assert.That(exception.Message).IsEqualTo($"[{await GetAssemblyName()}: Foo.cs(42)] Something failed.");
+    }
+
+    [Test]
+    public async Task EnsureNotNull_WithNullableValueAsLastCallOfOptimizedCaller_NamesAssemblyOfCaller()
+    {
+        // Lazy<T> calls the local function, so a message that skips the frame of the function names an assembly of the BCL.
+        // The function has AggressiveOptimization because .NET otherwise compiles it without tail calls at first.
+#if !NETFRAMEWORK
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+#endif
+        static int Act() => SelfCheck.EnsureNotNull((int?)null, "Something failed.", "Foo.cs", 42);
+
+        var exception = Assert.Throws<InternalErrorException>(static () => _ = new Lazy<int>(Act).Value);
+
+        await Assert.That(exception.Message).IsEqualTo($"[{await GetAssemblyName()}: Foo.cs(42)] Something failed.");
+    }
+
+    [Test]
     public async Task EnsureNotNull_WithNullReferenceAndInterpolatedMessage_ThrowsWithFormattedMessage()
     {
         var calls = 0;
 
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         void Act() => _ = SelfCheck.EnsureNotNull((string?)null, $"Call {++calls} failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<InternalErrorException>(Act);
@@ -89,7 +112,6 @@ partial class SelfCheckTests
     {
         var calls = 0;
 
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         void Act() => _ = SelfCheck.EnsureNotNull((int?)null, $"Call {++calls} failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<InternalErrorException>(Act);

@@ -7,9 +7,6 @@ using System.Runtime.CompilerServices;
 using Louis.Diagnostics;
 
 // ReSharper disable ExplicitCallerInfoArgument // the tests pass the file path and the line number on purpose, to pin the message format
-
-// The coverage collector changes the code of Ensure, and the JIT compiler can then turn a call to it into a tail call.
-// A tail call removes the frame of the caller, which the message names. Each caller of a check that fails has NoOptimization to keep it.
 partial class SelfCheckTests
 {
     [Test]
@@ -21,7 +18,6 @@ partial class SelfCheckTests
     [Test]
     public async Task Ensure_WithFalse_ThrowsInternalErrorExceptionWithMessage()
     {
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => SelfCheck.Ensure(false, "Something failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<InternalErrorException>(Act);
@@ -33,9 +29,8 @@ partial class SelfCheckTests
     [Test]
     public async Task Ensure_WithCompilerSuppliedArguments_NamesCallingFileAndLine()
     {
-        var line = CurrentLine() + 3;
+        var line = CurrentLine() + 2;
 
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         static void Act() => SelfCheck.Ensure(false, "Something failed.");
 
         var expected = $"[{await GetAssemblyName()}: {CurrentFile()}({line.ToString(CultureInfo.InvariantCulture)})] Something failed.";
@@ -46,11 +41,25 @@ partial class SelfCheckTests
     }
 
     [Test]
+    public async Task Ensure_AsLastCallOfOptimizedCaller_NamesAssemblyOfCaller()
+    {
+        // TUnit calls the local function, so a message that skips the frame of the function names an assembly of TUnit.
+        // The function has AggressiveOptimization because .NET otherwise compiles it without tail calls at first.
+#if !NETFRAMEWORK
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+#endif
+        static void Act() => SelfCheck.Ensure(false, "Something failed.", "Foo.cs", 42);
+
+        var exception = Assert.Throws<InternalErrorException>(Act);
+
+        await Assert.That(exception.Message).IsEqualTo($"[{await GetAssemblyName()}: Foo.cs(42)] Something failed.");
+    }
+
+    [Test]
     public async Task Ensure_WithFalseAndInterpolatedMessage_ThrowsWithFormattedMessage()
     {
         var calls = 0;
 
-        [MethodImpl(MethodImplOptions.NoOptimization)]
         void Act() => SelfCheck.Ensure(false, $"Call {++calls} failed.", "Foo.cs", 42);
 
         var exception = Assert.Throws<InternalErrorException>(Act);
