@@ -22,7 +22,7 @@ The generator builds two kinds of page:
 - A public repository on `github.com` has its site on GitHub Pages, at `https://<owner>.github.io/<repo>/`.
 - The site of a private repository has no host yet. Ask the maintainer before you add `docgen.json` to a private repository.
 
-`rules/project/documentation.md` names the URL of the site.
+`rules/project/documentation-inventory.md` names the URL of the site.
 
 ### The two parts of the site
 
@@ -200,11 +200,11 @@ A warning of the generator is a defect of one of two things:
 - an XML comment, such as a `cref` that names no member;
 - a page under `docs/`, such as a link to a page or to a symbol that does not exist.
 
-`rules/project/documentation.md` says where CI runs the generator.
+`rules/project/documentation-inventory.md` says where CI runs the generator.
 
 ### Outside the gate
 
-A documentation session runs no gate, so it runs the generator by itself, before each commit. `rules/project/documentation.md` gives the command.
+A documentation session runs no gate, so it runs the generator by itself, before each commit. `rules/project/documentation-inventory.md` gives the command.
 
 Run the generator with `--verbosity minimal`. It then prints one line per diagnostic, and one summary line with the number of errors and of warnings.
 

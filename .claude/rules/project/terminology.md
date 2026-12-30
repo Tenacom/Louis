@@ -8,7 +8,7 @@ Use the name of a thing in every kind of prose: documentation, chat, commit mess
 
 Each row describes a thing, and gives its name. The "Not" column gives the names to avoid for the thing.
 
-A thing may have no row. "Names" in `rules/common/documentation.md` says how to name such a thing, and when to add a row for it.
+A thing may have no row. "Names" in `documentation.md` says how to name such a thing, and when to add a row for it.
 
 | Thing                                                                                         | Name                       | Not                                      |
 | --------------------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------- |

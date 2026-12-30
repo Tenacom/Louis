@@ -2,7 +2,7 @@
 
 This file is specific to this repository. Rewrite it when `.claude` is copied to another repository.
 
-`rules/common/documentation.md` holds the rules for the documentation. This file holds the facts of this repository that those rules rely on: the documentation files, the layout of `docs/`, the generated regions, and the documentation site.
+`documentation.md` holds the rules for the documentation. This file holds the facts of this repository that those rules rely on: the documentation files, the layout of `docs/`, the generated regions, and the documentation site.
 
 ## Files
 
