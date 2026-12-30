@@ -67,6 +67,21 @@ Nothing edits a page of the API reference by hand. A fix goes in the XML comment
 
 `xml-comments.md` governs the text of a page. `skills/docs/pages.md` does not apply, and neither do the sentence rules.
 
+### The pages of the API reference
+
+The API reference has a page for each type, each namespace, and each package.
+
+The path of a page follows the URL of a part of the site:
+
+- The page of a type is `api/<namespace>.<type>.html`.
+- The page of a generic type has the number of its type parameters after a hyphen, as in `api/<namespace>.<type>-2.html`.
+- The page of a namespace is `api/namespaces/<namespace>.html`.
+- The page of a package is `api/packages/<package id>.html`, with the package id in lowercase.
+
+A package may have several target frameworks. A type still has one page, and a member present on only some target frameworks shows them there.
+
+A namespace has one page too, even when several packages declare types in it. The page lists the types of every package, with the package of each.
+
 ## Structure of `docs/`
 
 `docs/` is the content root of the site. Two rules follow from that, and `lint-docs.cs` checks both:
