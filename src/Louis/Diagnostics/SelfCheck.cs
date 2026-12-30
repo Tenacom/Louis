@@ -69,7 +69,7 @@ public static class SelfCheck
         => new(BuildMessage(message, filePath, lineNumber));
 
     /// <summary>
-    /// Creates and returns a critical exception telling that an internal self-check has failed
+    /// Creates and returns a critical error telling that an internal self-check has failed
     /// and the application should terminate immediately.
     /// </summary>
     /// <param name="message">The exception message.</param>
@@ -121,7 +121,7 @@ public static class SelfCheck
         => throw new InternalErrorException(BuildMessage(message, filePath, lineNumber));
 
     /// <summary>
-    /// Throws a critical exception telling that an internal self-check has failed.
+    /// Throws a critical error telling that an internal self-check has failed.
     /// </summary>
     /// <param name="message">The exception message.</param>
     /// <param name="filePath">The path of the source file where this method is called.
@@ -133,8 +133,9 @@ public static class SelfCheck
     /// <see cref="Exception.Message">Message</see> property will contain the specified
     /// <paramref name="message"/>, preceded by an indication of the assembly, source file,
     /// and line number of the failed check.</para>
-    /// <para>The thrown exception is of a type that will be considered critical by the <see cref="ExceptionExtensions.IsCriticalError"/>
-    /// method; therefore, assuming critical exception checks are implemented correctly, it will not
+    /// <para>The thrown exception is of a type that will be considered a critical error
+    /// by the <see cref="ExceptionExtensions.IsCriticalError"/> method;
+    /// therefore, assuming critical error checks are implemented correctly, it will not
     /// be caught and will cause the application to terminate immediately.</para>
     /// </remarks>
     [DynamicSecurityMethod]
@@ -170,7 +171,7 @@ public static class SelfCheck
         => throw new InternalErrorException(BuildMessage(message, filePath, lineNumber));
 
     /// <summary>
-    /// Throws a critical exception telling that an internal self-check has failed.
+    /// Throws a critical error telling that an internal self-check has failed.
     /// </summary>
     /// <typeparam name="T">The expected return type.</typeparam>
     /// <param name="message">The exception message.</param>
@@ -184,8 +185,9 @@ public static class SelfCheck
     /// <see cref="Exception.Message">Message</see> property will contain the specified
     /// <paramref name="message"/>, preceded by an indication of the assembly, source file,
     /// and line number of the failed check.</para>
-    /// <para>The thrown exception is of a type that will be considered critical by the <see cref="ExceptionExtensions.IsCriticalError"/>
-    /// method; therefore, assuming critical exception checks are implemented correctly, it will not
+    /// <para>The thrown exception is of a type that will be considered a critical error
+    /// by the <see cref="ExceptionExtensions.IsCriticalError"/> method;
+    /// therefore, assuming critical error checks are implemented correctly, it will not
     /// be caught and will cause the application to terminate immediately.</para>
     /// </remarks>
     [DynamicSecurityMethod]
