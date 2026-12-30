@@ -20,7 +20,7 @@ namespace Louis.Diagnostics;
 /// The message is a composite format string, as the remarks of <see cref="ParamExtensions"/> describe it.
 /// The format item <c>{0}</c> is the name of the parameter.
 /// The value has no format item, because a ref struct cannot be converted to an object.</para>
-/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
 /// because their BCL has no <see cref="RuntimeFeature.ByRefLikeGenerics"/>.</para>
 /// </remarks>
 // The runtime honors StackTraceHiddenAttribute in the builds for .NET 6 and later alone.

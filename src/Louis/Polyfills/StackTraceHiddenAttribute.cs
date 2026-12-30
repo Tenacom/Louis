@@ -10,12 +10,12 @@ namespace System.Diagnostics;
 /// Indicates that a stack trace leaves out a method, or the methods of a type.
 /// </summary>
 /// <remarks>
-/// <para>This type is available in the <c>netstandard2.0</c> and .NET Framework builds of Louis alone,
+/// <para>This type is available in the <c>netstandard2.0</c> and .NET Framework builds of <c>Louis</c> alone,
 /// because the BCL of every other build has it.</para>
 /// <para>No runtime honors this type: .NET Framework looks for no such attribute,
 /// and .NET looks for the attribute of its own BCL.
 /// This type is of use to code that formats a stack trace and looks for the attribute by name.</para>
-/// <para>The .NET builds of Louis forward this type to the attribute of the BCL.
+/// <para>The .NET builds of <c>Louis</c> forward this type to the attribute of the BCL.
 /// When an application loads a library that uses this type together with one of those builds,
 /// the runtime honors the attribute.</para>
 /// </remarks>

@@ -240,7 +240,7 @@ public static class Param
     /// If you omit this argument, the compiler supplies the expression passed as <paramref name="value"/>.</param>
     /// <returns>A <see cref="RefParam{T}"/> that holds <paramref name="value"/> and <paramref name="name"/>.</returns>
     /// <remarks>
-    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
     /// because their BCL has no <see cref="RuntimeFeature.ByRefLikeGenerics"/>.</para>
     /// </remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

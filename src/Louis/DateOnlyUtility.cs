@@ -9,7 +9,7 @@ namespace Louis;
 
 /// <summary>
 /// <para>Provides utility methods to work with <see cref="DateOnly"/>.</para>
-/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
 /// because their BCL has no <see cref="DateOnly"/>.</para>
 /// </summary>
 public static class DateOnlyUtility

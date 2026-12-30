@@ -29,7 +29,7 @@ partial class ParamExtensions
         /// <returns><paramref name="this"/>, for the next check of the chain.</returns>
         /// <exception cref="ArgumentException">The value of <paramref name="this"/> is <see langword="false"/>.</exception>
         /// <remarks>
-        /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+        /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
         /// because their BCL has no <see cref="StringBuilder.AppendInterpolatedStringHandler"/>.</para>
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -53,7 +53,7 @@ partial class ParamExtensions
         /// <returns><paramref name="this"/>, for the next check of the chain.</returns>
         /// <exception cref="ArgumentException">The value of <paramref name="this"/> is <see langword="true"/>.</exception>
         /// <remarks>
-        /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+        /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
         /// because their BCL has no <see cref="StringBuilder.AppendInterpolatedStringHandler"/>.</para>
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

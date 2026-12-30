@@ -24,7 +24,7 @@ namespace Louis.Processes;
 /// <para>On Windows, a child process can change the encoding of the console of the current process, and the change can outlive the run.
 /// For example, the .NET CLI can leave the console set to UTF-8.
 /// To avoid this change, set <see cref="Console.OutputEncoding"/> to UTF-8 before the first run.</para>
-/// <para>This class is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+/// <para>This class is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
 /// because their BCL has no <see cref="Process.WaitForExitAsync"/>.</para>
 /// </remarks>
 /// <seealso cref="ProcessRunOptions"/>

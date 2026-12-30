@@ -12,7 +12,7 @@ namespace Louis.Processes;
 
 /// <summary>
 /// <para>Runs a child process, waits for it to exit, and returns its outcome.</para>
-/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
 /// as <see cref="ProcessRunner"/> is not.</para>
 /// </summary>
 /// <seealso cref="ProcessRunner"/>

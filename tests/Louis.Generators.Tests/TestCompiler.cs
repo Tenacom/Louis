@@ -17,7 +17,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 internal static class TestCompiler
 {
     /// <summary>
-    /// The two attributes of Louis, for a compilation that cannot reference the Louis assembly of this test project.
+    /// The two attributes of <c>Louis</c>, for a compilation that cannot reference the <c>Louis</c> assembly of this test project.
     /// </summary>
     public const string AttributeSource = """
         namespace Louis.Diagnostics
@@ -46,7 +46,7 @@ internal static class TestCompiler
     public static string GeneratorVersion { get; } = GetGeneratorVersion();
 
     /// <summary>
-    /// Compiles source text against the runtime that runs the tests, with a reference to Louis.
+    /// Compiles source text against the runtime that runs the tests, with a reference to <c>Louis</c>.
     /// </summary>
     /// <param name="source">The source text.</param>
     /// <param name="languageVersion">The language version of the compilation.</param>
@@ -55,18 +55,18 @@ internal static class TestCompiler
         => Compile([source], CurrentReferences, languageVersion);
 
     /// <summary>
-    /// Compiles source text against .NET Standard 2.0, with no reference to Louis.
+    /// Compiles source text against .NET Standard 2.0, with no reference to <c>Louis</c>.
     /// </summary>
-    /// <param name="sources">The source texts. <see cref="AttributeSource"/> stands in for Louis.</param>
+    /// <param name="sources">The source texts. <see cref="AttributeSource"/> stands in for <c>Louis</c>.</param>
     /// <returns>The compilation.</returns>
     public static CSharpCompilation CompileForNetStandard20(params string[] sources)
         => Compile(sources, [.. NetStandard20.References.All], LanguageVersion.CSharp14);
 
     /// <summary>
-    /// Compiles source text against .NET Standard 2.0 and a set of libraries, with no reference to Louis.
+    /// Compiles source text against .NET Standard 2.0 and a set of libraries, with no reference to <c>Louis</c>.
     /// </summary>
     /// <param name="libraries">The libraries, as <see cref="CompileLibraryForNetStandard20"/> returns them.</param>
-    /// <param name="sources">The source texts. <see cref="AttributeSource"/> stands in for Louis.</param>
+    /// <param name="sources">The source texts. <see cref="AttributeSource"/> stands in for <c>Louis</c>.</param>
     /// <returns>The compilation.</returns>
     public static CSharpCompilation CompileForNetStandard20(IEnumerable<MetadataReference> libraries, params string[] sources)
         => Compile(sources, [.. NetStandard20.References.All, .. libraries], LanguageVersion.CSharp14);

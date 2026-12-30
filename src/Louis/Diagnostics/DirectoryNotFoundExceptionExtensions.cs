@@ -15,7 +15,7 @@ namespace Louis.Diagnostics;
 /// <para>The second method has a type parameter, which is also its return type.
 /// Call it where the code needs an expression of that type.</para>
 /// <para>The methods with a <c>directoryPath</c> parameter are not available in the <c>netstandard</c>, .NET Framework,
-/// and .NET 10 builds of Louis, because the constructors with that parameter arrived with .NET 11.</para>
+/// and .NET 10 builds of <c>Louis</c>, because the constructors with that parameter arrived with .NET 11.</para>
 /// </remarks>
 /// <seealso cref="ThrowNewForAttribute"/>
 [ThrowNewFor(typeof(DirectoryNotFoundException), Public = true)]

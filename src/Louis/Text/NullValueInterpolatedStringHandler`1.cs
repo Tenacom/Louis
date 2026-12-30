@@ -24,7 +24,7 @@ namespace Louis.Text;
 /// An <see cref="InterpolatedStringHandlerArgumentAttribute"/> on that parameter names the parameter that holds the value.</para>
 /// <para>The method calls <see cref="ToStringAndClear"/> to get the formatted string.
 /// It calls no other member of this type, because the compiler generates those calls.</para>
-/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
 /// because their BCL has no <see cref="StringBuilder.AppendInterpolatedStringHandler"/>.</para>
 /// </remarks>
 /// <example>

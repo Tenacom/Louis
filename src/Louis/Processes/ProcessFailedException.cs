@@ -12,7 +12,7 @@ namespace Louis.Processes;
 /// <summary>
 /// <para>The exception that <see cref="IProcessRunner.RunAsync"/> throws when a process exits with a code other than 0
 /// and <see cref="ProcessRunOptions.ThrowOnNonZeroExitCode"/> is <see langword="true"/>.</para>
-/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
 /// as <see cref="ProcessRunner"/> is not.</para>
 /// </summary>
 /// <remarks>

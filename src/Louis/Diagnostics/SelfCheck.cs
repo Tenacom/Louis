@@ -209,7 +209,7 @@ public static class SelfCheck
     /// <param name="message">
     /// <para>The message of the exception.
     /// The assembly, the source file, and the line of the call precede this message in the exception.</para>
-    /// <para>In the <c>netstandard</c> and .NET Framework builds of Louis, an interpolated string is formatted on every call,
+    /// <para>In the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>, an interpolated string is formatted on every call,
     /// even if <paramref name="condition"/> is <see langword="true"/>.</para>
     /// </param>
     /// <param name="filePath">The path of the source file that contains the call.
@@ -256,7 +256,7 @@ public static class SelfCheck
     /// <exception cref="InternalErrorException"><paramref name="condition"/> is <see langword="false"/>.</exception>
     /// <remarks>
     /// <para>The check runs in every build configuration, including Release.</para>
-    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
     /// because their BCL has no <see cref="StringBuilder.AppendInterpolatedStringHandler"/>.</para>
     /// </remarks>
     [DynamicSecurityMethod]
@@ -285,7 +285,7 @@ public static class SelfCheck
     /// <param name="message">
     /// <para>The message of the exception.
     /// The assembly, the source file, and the line of the call precede this message in the exception.</para>
-    /// <para>In the <c>netstandard</c> and .NET Framework builds of Louis, an interpolated string is formatted on every call,
+    /// <para>In the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>, an interpolated string is formatted on every call,
     /// even if <paramref name="value"/> is not <see langword="null"/>.</para>
     /// </param>
     /// <param name="filePath">The path of the source file that contains the call.
@@ -321,7 +321,7 @@ public static class SelfCheck
     /// <param name="message">
     /// <para>The message of the exception.
     /// The assembly, the source file, and the line of the call precede this message in the exception.</para>
-    /// <para>In the <c>netstandard</c> and .NET Framework builds of Louis, an interpolated string is formatted on every call,
+    /// <para>In the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>, an interpolated string is formatted on every call,
     /// even if <paramref name="value"/> is not <see langword="null"/>.</para>
     /// </param>
     /// <param name="filePath">The path of the source file that contains the call.
@@ -369,7 +369,7 @@ public static class SelfCheck
     /// <returns>The value of <paramref name="value"/>, which is not <see langword="null"/>.</returns>
     /// <exception cref="InternalErrorException"><paramref name="value"/> is <see langword="null"/>.</exception>
     /// <remarks>
-    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
     /// because their BCL has no <see cref="StringBuilder.AppendInterpolatedStringHandler"/>.</para>
     /// </remarks>
     [DynamicSecurityMethod]
@@ -409,7 +409,7 @@ public static class SelfCheck
     /// <returns>The underlying value of <paramref name="value"/>.</returns>
     /// <exception cref="InternalErrorException"><paramref name="value"/> is <see langword="null"/>.</exception>
     /// <remarks>
-    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+    /// <para>This method is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
     /// because their BCL has no <see cref="StringBuilder.AppendInterpolatedStringHandler"/>.</para>
     /// </remarks>
     [DynamicSecurityMethod]

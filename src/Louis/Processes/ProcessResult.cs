@@ -10,7 +10,7 @@ namespace Louis.Processes;
 
 /// <summary>
 /// <para>Describes the outcome of a run of <see cref="IProcessRunner.RunAsync"/>.</para>
-/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
 /// as <see cref="ProcessRunner"/> is not.</para>
 /// </summary>
 public sealed class ProcessResult

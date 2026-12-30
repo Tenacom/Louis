@@ -10,12 +10,12 @@ namespace System.Diagnostics.CodeAnalysis;
 /// Indicates that a method never returns to its caller.
 /// </summary>
 /// <remarks>
-/// <para>This type is available in the <c>netstandard2.0</c> and .NET Framework builds of Louis alone,
+/// <para>This type is available in the <c>netstandard2.0</c> and .NET Framework builds of <c>Louis</c> alone,
 /// because the BCL of every other build has it.</para>
 /// <para>The compiler takes this type for the attribute of the BCL.
-/// A project that references Louis can therefore apply it to its own methods.</para>
-/// <para>Every other build of Louis forwards this type to the attribute of the BCL.
-/// An application can therefore load a library that uses this type together with any build of Louis.</para>
+/// A project that references <c>Louis</c> can therefore apply it to its own methods.</para>
+/// <para>Every other build of <c>Louis</c> forwards this type to the attribute of the BCL.
+/// An application can therefore load a library that uses this type together with any build of <c>Louis</c>.</para>
 /// </remarks>
 // The type is public for the source generators that run on a project that references Louis, ThrowNewGenerator included.
 // A source generator gives a method this attribute only when the project can name the attribute, and it does not see

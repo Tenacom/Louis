@@ -15,7 +15,7 @@ namespace Louis.Diagnostics;
 /// <para><see cref="Param.CheckRef{T}(T, string)"/> starts a chain of checks, and returns an instance of this type.
 /// <see cref="RefParamExtensions"/> provides the checks.
 /// The <see cref="Value"/> property ends the chain.</para>
-/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of Louis,
+/// <para>This type is not available in the <c>netstandard</c> and .NET Framework builds of <c>Louis</c>,
 /// because their BCL has no <see cref="RuntimeFeature.ByRefLikeGenerics"/>.</para>
 /// </remarks>
 public readonly ref struct RefParam<T>
