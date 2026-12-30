@@ -6,6 +6,15 @@
     <PackageReleaseNotes>See $(PackageProjectUrl)/blob/main/CHANGELOG.md</PackageReleaseNotes>
   </PropertyGroup>
 
+  <!-- The package icon derives from third-party material, credited in THIRD-PARTY-GRAPHICS.md. -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../THIRD-PARTY-GRAPHICS.md"
+          Link="- Package\THIRD-PARTY-GRAPHICS.md"
+          Pack="true"
+          PackagePath=""
+          CopyToOutputDirectory="Never" />
+  </ItemGroup>
+
   <!--
     SourceLink. The .NET SDK bundles the Microsoft.SourceLink.GitHub package since .NET 8, so no package reference is needed.
     IncludeSymbols and SymbolPackageFormat act at pack time alone.
