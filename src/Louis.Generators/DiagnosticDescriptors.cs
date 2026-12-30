@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Louis.Generators;
 
-// The diagnostics are in English alone, as every message of L.o.U.I.S. is.
+// The diagnostics are in English alone, as every message of Louis is.
 #pragma warning disable RS1007 // Provide localizable arguments to diagnostic descriptor constructor
 
 // No custom tag applies to these diagnostics.
