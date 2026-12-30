@@ -6,8 +6,8 @@ This file is specific to this repository. Rewrite it when `.claude` is copied to
 
 Every consumer of a package inherits its run-time dependencies, so each one is a decision the maintainer takes, never a convenience.
 
-- `Louis` depends on nothing but the BCL. `System.Memory`, `System.Threading.Tasks.Extensions`, `Microsoft.Bcl.AsyncInterfaces`, `Microsoft.Bcl.Memory`, `Microsoft.Bcl.TimeProvider`, and `System.Text.Encoding.CodePages` are polyfills, referenced only on the target frameworks that lack the types. "Target frameworks" in `architecture.md` says which.
-- `Louis.Hosting` depends on `Microsoft.Extensions.Hosting.Abstractions` and `Microsoft.Extensions.Logging.Abstractions`.
+- `Louis` depends on nothing but the BCL. Its package references are polyfills, on the target frameworks that lack the types. "Target frameworks" in `architecture.md` holds the rules for them.
+- `Louis.Hosting` depends on the packages that hold the contracts it works with, such as `Microsoft.Extensions.Hosting.Abstractions`.
 - Some pins name packages that Microsoft releases with each major version of .NET. "Packages released with .NET" below says how they are pinned.
 - `Louis.Testing` depends on `Louis`, and on nothing else, so that a test project gets no test framework by referencing it.
 - `Louis` is the library other Tenacom repositories rank alongside the BCL. Do not propose a dependency on another general-purpose utility library. Such a type gets written here instead.
@@ -71,7 +71,7 @@ Buildvana SDK adds the analyzers to every project, so `Directory.Packages.props`
 
 ## Test dependencies
 
-The "Test dependencies" group of `Directory.Packages.props` pins `TUnit`, the test framework `testing.md` names. `TUnit` depends on `TUnit.Engine`, `TUnit.Assertions`, and `Microsoft.Testing.Extensions.CodeCoverage`, so the group pins no other package of the test framework. The group also pins `Basic.Reference.Assemblies.NetStandard20`, the reference assemblies that `Louis.Generators.Tests` compiles source text against. It also pins `Microsoft.Extensions.TimeProvider.Testing`, whose `FakeTimeProvider` is the clock of the tests that measure time. That package comes from `dotnet/extensions`, so "Packages released with .NET" does not cover it. The `netstandard2.0` test projects reference `Microsoft.Bcl.AsyncInterfaces` and `Microsoft.Bcl.Memory` through their run-time pins, because the `netstandard2.0` build of `Louis` needs them and NuGet restore does not follow that build. The `netstandard` test project of `Louis` references `Microsoft.Bcl.TimeProvider` the same way. "Every build of a package gets tested" in `testing.md` says why.
+The "Test dependencies" group of `Directory.Packages.props` pins `TUnit`, the test framework `testing.md` names. `TUnit` depends on `TUnit.Engine`, `TUnit.Assertions`, and `Microsoft.Testing.Extensions.CodeCoverage`, so the group pins no other package of the test framework. The group also pins `Basic.Reference.Assemblies.NetStandard20`, the reference assemblies that `Louis.Generators.Tests` compiles source text against. It also pins `Microsoft.Extensions.TimeProvider.Testing`, whose `FakeTimeProvider` is the clock of the tests that measure time. That package comes from `dotnet/extensions`, so "Packages released with .NET" does not cover it. A `netstandard` test project references a polyfill through its run-time pin, because NuGet restore does not follow the `netstandard2.0` build of `Louis`. "Every build of a package gets tested" in `testing.md` says why.
 
 ## The Buildvana family
 
